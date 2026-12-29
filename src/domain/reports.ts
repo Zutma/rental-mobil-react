@@ -1,5 +1,7 @@
-import { bookingTotals, paymentStatusFor } from "./booking";
+import { bookingTotals } from "./booking";
 import { isWithin, toDate } from "./date";
+import { formatDateShort } from "./format";
+import { PAYMENT_METHOD_LABEL, PAYMENT_TYPE_LABEL } from "./labels";
 import type { Booking, Car, Payment } from "./types";
 
 export const revenueInRange = (
@@ -114,24 +116,31 @@ export const buildReportText = (
   summary: ReportSummary,
   formatRupiah: (n: number) => string,
   customers: { id: string; name: string }[],
+  bookings: { id: string; code: string; customerId: string }[] = [],
+  businessName = "RentalKu",
 ): string => {
+  const bookingById = new Map(bookings.map((b) => [b.id, b]));
+  const paymentLines = summary.recentPayments.map((p) => {
+    const booking = p.bookingId ? bookingById.get(p.bookingId) : undefined;
+    const who = booking ? customerLabel(customers, booking.customerId) : undefined;
+    return `- ${formatDateShort(p.date)} · ${PAYMENT_TYPE_LABEL[p.type]} ${formatRupiah(p.amount)} · ${PAYMENT_METHOD_LABEL[p.method]}${booking ? ` · ${booking.code}` : ""}${who ? ` · ${who}` : ""}`;
+  });
+  const topCarLines = summary.topCars.map(
+    (c, i) =>
+      `${i + 1}. ${c.label} (${c.plate}) — ${c.bookings} booking · ${formatRupiah(c.revenue)}`,
+  );
   const lines = [
-    `Laporan RentalKu — ${periodLabel}`,
+    `Laporan ${businessName} — ${periodLabel}`,
     `Pendapatan: ${formatRupiah(summary.revenue)}`,
     `Booking selesai: ${summary.completedBookings} dari ${summary.totalBookings} booking`,
     `Piutang: ${formatRupiah(summary.receivables)}`,
     `Utilisasi armada: ${summary.utilizationPercent}%`,
     "",
     "Mobil terlaris:",
-    ...summary.topCars.map((c, i) => `${i + 1}. ${c.label} (${c.plate}) — ${c.bookings} booking`),
+    ...(topCarLines.length > 0 ? topCarLines : ["Belum ada data booking pada periode ini."]),
     "",
     "Transaksi terbaru:",
-    ...summary.recentPayments.map(
-      (p) => `- ${p.type.toUpperCase()} ${formatRupiah(p.amount)}${p.bookingId ? ` · ${bookingCodeFor(p.bookingId)}` : ""}`,
-    ),
+    ...(paymentLines.length > 0 ? paymentLines : ["Belum ada transaksi pada periode ini."]),
   ];
-  void customers;
   return lines.join("\n");
 };
-
-const bookingCodeFor = (_id: string): string => "";
