@@ -6,7 +6,11 @@ import {
   CAR_STATUS_LABEL,
   PAYMENT_STATUS_LABEL,
 } from "@/domain/labels";
-import type { BookingStatus, CarStatus, PaymentStatus } from "@/domain/types";
+import type {
+  BookingStatus as BookingStatusType,
+  CarStatus as CarStatusType,
+  PaymentStatus as PaymentStatusType,
+} from "@/domain/types";
 
 import { AppText } from "./AppText";
 
@@ -62,8 +66,7 @@ export function Badge({
   );
 }
 
-export function CarStatusBadge({ status, size = "md" }: { status: CarStatus; size?: "sm" | "md" }) {
-  const t = statusTones.car[status];
+export function CarStatusBadge({ status, size = "md" }: { status: CarStatusType; size?: "sm" | "md" }) {
   return <Badge label={CAR_STATUS_LABEL[status]} tone="neutral" size={size} />;
 }
 
@@ -97,17 +100,17 @@ export function StatusPill({
   );
 }
 
-export function CarStatus({ status, size = "md" }: { status: CarStatus; size?: "sm" | "md" }) {
+export function CarStatus({ status, size = "md" }: { status: CarStatusType; size?: "sm" | "md" }) {
   const t = statusTones.car[status];
   return <StatusPill label={CAR_STATUS_LABEL[status]} bg={t.bg} fg={t.fg} size={size} />;
 }
 
-export function BookingStatus({ status, size = "md" }: { status: BookingStatus; size?: "sm" | "md" }) {
+export function BookingStatus({ status, size = "md" }: { status: BookingStatusType; size?: "sm" | "md" }) {
   const t = statusTones.booking[status];
   return <StatusPill label={BOOKING_STATUS_LABEL[status]} bg={t.bg} fg={t.fg} size={size} />;
 }
 
-export function PaymentStatus({ status, size = "md" }: { status: PaymentStatus; size?: "sm" | "md" }) {
+export function PaymentStatus({ status, size = "md" }: { status: PaymentStatusType; size?: "sm" | "md" }) {
   const t = statusTones.payment[status];
   return <StatusPill label={PAYMENT_STATUS_LABEL[status]} bg={t.bg} fg={t.fg} size={size} />;
 }

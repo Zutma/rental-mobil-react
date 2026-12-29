@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { formatDateRange, formatRupiah, formatTime } from "@/domain/format";
-import type { Booking, BookingStatus, Car, Customer, Payment, PaymentStatus } from "@/domain/types";
+import type { Booking, BookingStatus, Car, Customer, PaymentStatus } from "@/domain/types";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 

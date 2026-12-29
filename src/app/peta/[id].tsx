@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { FleetMap } from "@/components/FleetMap";
@@ -36,13 +36,15 @@ function distanceKm(
 
 export default function PetaDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { businessCars, isOwner, effectivePlan, limits } = useApp();
+  const { businessCars, isOwner, limits } = useApp();
   const { byPlate, source } = useTrackingPositions(businessCars);
-  const [history, setHistory] = useState<TrackingHistoryPoint[]>([]);
-  const [historySource, setHistorySource] = useState<"local" | "api">("local");
-  const [loadingHistory, setLoadingHistory] = useState(false);
+  const [historyState, setHistoryState] = useState<{
+    carId: string;
+    points: TrackingHistoryPoint[];
+    source: "local" | "api";
+  } | null>(null);
   const [paywallOpen, setPaywallOpen] = useState(false);
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
 
   const baseCar = businessCars.find((c) => c.id === id);
 
@@ -62,29 +64,25 @@ export default function PetaDetailScreen() {
       : baseCar;
 
   const canTrack = limits.liveTracking;
+  const baseCarId = baseCar?.id;
 
   useEffect(() => {
-    if (!car || !canTrack) {
-      setHistory([]);
-      return;
-    }
+    if (!baseCar || !canTrack) return;
     let active = true;
-    setLoadingHistory(true);
+    const targetId = baseCar.id;
     trackingProvider
-      .getHistory(car, 30)
+      .getHistory(baseCar, 30)
       .then((result) => {
         if (!active) return;
-        setHistory(result.points);
-        setHistorySource(result.source);
+        setHistoryState({ carId: targetId, points: result.points, source: result.source });
       })
-      .finally(() => {
-        if (active) setLoadingHistory(false);
-      });
+      .catch(() => undefined);
     return () => {
       active = false;
     };
+    // baseCar dibaca lewat id agar posisi live yang berubah tidak memicu fetch ulang.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [car?.id, canTrack]);
+  }, [baseCarId, canTrack]);
 
   if (!car) {
     return (
@@ -101,12 +99,18 @@ export default function PetaDetailScreen() {
     );
   }
 
+  const trackHistory = canTrack && historyState?.carId === car.id ? historyState : null;
+  const history = trackHistory?.points ?? [];
+  const historySource = trackHistory?.source ?? "local";
+  const loadingHistory = canTrack && !trackHistory;
   const geofenceDistance = distanceKm(car.location, {
     latitude: car.location.latitude,
     longitude: car.location.longitude,
   });
   const insideGeofence = geofenceDistance <= car.location.geofence.radiusKm;
-  const trail = canTrack ? history.map((p) => ({ latitude: p.latitude, longitude: p.longitude })) : [];
+  const trail = trackHistory
+    ? trackHistory.points.map((p) => ({ latitude: p.latitude, longitude: p.longitude }))
+    : [];
   const recentHistory = [...history].reverse().slice(0, 7);
 
   return (

@@ -134,7 +134,6 @@ export function AppProvider({ children }: PropsWithChildren) {
     data: emptyData(),
   }));
   const stateRef = useRef(state);
-  stateRef.current = state;
 
   const commit = useCallback((next: AppState) => {
     stateRef.current = next;

@@ -24,7 +24,6 @@ export function useTrackingPositions(cars: Car[]) {
 
   useEffect(() => {
     let active = true;
-    setLoading(true);
     trackingProvider
       .getPositions(cars)
       .then((snapshot) => {
@@ -33,8 +32,9 @@ export function useTrackingPositions(cars: Car[]) {
         for (const position of snapshot.positions) next[position.plate] = position;
         setByPlate(next);
         setSource(snapshot.source);
+        setLoading(false);
       })
-      .finally(() => {
+      .catch(() => {
         if (active) setLoading(false);
       });
     return () => {

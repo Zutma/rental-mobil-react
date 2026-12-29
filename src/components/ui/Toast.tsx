@@ -12,7 +12,7 @@ import {
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, font, radius, shadowStrong } from "@/constants/theme";
+import { colors, radius, shadowStrong } from "@/constants/theme";
 
 import { AppText } from "./AppText";
 

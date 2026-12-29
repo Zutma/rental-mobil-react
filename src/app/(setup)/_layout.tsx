@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { createContext, useContext, useMemo, useState, type PropsWithChildren } from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 
 import type { SetupBusinessInput } from "@/store/types";
 

@@ -63,7 +63,7 @@ export default function BerandaScreen() {
     businessUsers,
   } = useApp();
   const [notifOpen, setNotifOpen] = useState(false);
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const firstName = currentUser?.name.split(" ")[0] ?? "Pengguna";
 
   const derived = useMemo(() => {

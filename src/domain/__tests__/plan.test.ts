@@ -6,7 +6,7 @@ import {
   getPlanLimits,
 } from "../plan";
 import { revenueInRange } from "../reports";
-import type { Booking, Business, Car, Invite, Payment, User } from "../types";
+import type { Booking, Car, Invite, Payment, User } from "../types";
 
 const now = new Date(2026, 11, 20, 10, 0);
 

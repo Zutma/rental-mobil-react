@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
 
 import { BookingCard } from "@/components/BookingCard";
@@ -29,16 +29,17 @@ const FILTER_ORDER: BookingStatus[] = [
 export default function BookingScreen() {
   const { business, businessBookings, businessCars, businessCustomers, businessPayments } = useApp();
   const params = useLocalSearchParams<{ status?: string }>();
-  const [filter, setFilter] = useState<Filter>("semua");
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (params.status && (FILTER_ORDER as string[]).includes(params.status)) {
-      setFilter(params.status as Filter);
-    } else if (params.status === undefined) {
-      setFilter("semua");
-    }
-  }, [params.status]);
+  // Filter status disimpan di parameter URL agar bisa ditautkan dari Beranda
+  // (mis. /booking?status=akan_datang) tanpa menyinkronkan state lewat effect.
+  const filter: Filter =
+    params.status && (FILTER_ORDER as string[]).includes(params.status)
+      ? (params.status as Filter)
+      : "semua";
+  const setFilter = (next: Filter) => {
+    router.setParams({ status: next === "semua" ? "" : next });
+  };
 
   const sorted = useMemo(() => sortBookings(businessBookings), [businessBookings]);
 
@@ -81,7 +82,7 @@ export default function BookingScreen() {
         .toLowerCase();
       return haystack.includes(q) || b.code.toLowerCase().includes(q);
     });
-  }, [businessBookings, businessCars, businessCustomers, filter, query, sorted]);
+  }, [businessCars, businessCustomers, filter, query, sorted]);
 
   const hasFilter = filter !== "semua" || query.trim().length > 0;
 

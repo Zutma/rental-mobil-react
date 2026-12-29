@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import type { ComponentProps, ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 
-import { colors, radius } from "@/constants/theme";
+import { colors } from "@/constants/theme";
 
 import { AppText } from "./AppText";
 

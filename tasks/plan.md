@@ -15,40 +15,40 @@ Membangun aplikasi RentalKu bertahap: fondasi desain & domain â†’ auth/setu
 ## Task List
 
 ### Fase 0 â€” Fondasi
-- [ ] Task 1: Setup proyek, dependensi, aset, app.json, Jest
-- [ ] Task 2: Token desain + komponen dasar
-- [ ] Task 3: Overlay & input khusus
-- [ ] Task 4: Tipe & aturan domain + unit test
-- [ ] Task 5: Store lokal, seed, persistensi
+- [x] Task 1: Setup proyek, dependensi, aset, app.json, Jest
+- [x] Task 2: Token desain + komponen dasar
+- [x] Task 3: Overlay & input khusus
+- [x] Task 4: Tipe & aturan domain + unit test
+- [x] Task 5: Store lokal, seed, persistensi
 
 ### Fase 1 â€” Auth, setup, shell, beranda
-- [ ] Task 6: Onboarding, Masuk, Daftar, Lupa Password, Gabung
-- [ ] Task 7: Setup bisnis 2 langkah
-- [ ] Task 8: Root layout, guards, tab bar
-- [ ] Task 9: Beranda owner & karyawan
+- [x] Task 6: Onboarding, Masuk, Daftar, Lupa Password, Gabung
+- [x] Task 7: Setup bisnis 2 langkah
+- [x] Task 8: Root layout, guards, tab bar
+- [x] Task 9: Beranda owner & karyawan
 
 ### Fase 2 â€” Armada, monetisasi, pelanggan
-- [ ] Task 10: Langganan, PaywallSheet, Mode Demo
-- [ ] Task 11: Daftar & Detail Mobil
-- [ ] Task 12: Form Tambah/Edit/Arsip Mobil + paywall
-- [ ] Task 13: Pelanggan (list, detail, form, picker)
+- [x] Task 10: Langganan, PaywallSheet, Mode Demo
+- [x] Task 11: Daftar & Detail Mobil
+- [x] Task 12: Form Tambah/Edit/Arsip Mobil + paywall
+- [x] Task 13: Pelanggan (list, detail, form, picker)
 
 ### Fase 3 â€” Booking & operasional
-- [ ] Task 14: Daftar & Detail Booking
-- [ ] Task 15: Buat Booking
-- [ ] Task 16: Check-out, Check-in, Pembatalan
-- [ ] Task 17: Catat Pembayaran + Invoice
+- [x] Task 14: Daftar & Detail Booking
+- [x] Task 15: Buat Booking
+- [x] Task 16: Check-out, Check-in, Pembatalan
+- [x] Task 17: Catat Pembayaran + Invoice
 
 ### Fase 4 â€” Lainnya, tim, laporan, peta, pengaturan
-- [ ] Task 18: Lainnya, Profil, Bantuan, Keluar
-- [ ] Task 19: Tim & Karyawan + undangan
-- [ ] Task 20: Laporan
-- [ ] Task 21: Peta Armada + Detail Pelacakan + mock API
-- [ ] Task 22: Pengaturan Akun & Bisnis
+- [x] Task 18: Lainnya, Profil, Bantuan, Keluar
+- [x] Task 19: Tim & Karyawan + undangan
+- [x] Task 20: Laporan
+- [x] Task 21: Peta Armada + Detail Pelacakan + mock API
+- [x] Task 22: Pengaturan Akun & Bisnis
 
 ### Fase 5 â€” Polish & QA
-- [ ] Task 23: Polish state, validasi, aksesibilitas, copy
-- [ ] Task 24: QA akhir + dokumentasi demo
+- [x] Task 23: Polish state, validasi, aksesibilitas, copy
+- [x] Task 24: QA akhir + dokumentasi demo
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
