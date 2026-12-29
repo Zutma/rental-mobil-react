@@ -1,43 +1,43 @@
-﻿# Task Checklist — RentalKu V1
+﻿# Task Checklist — RentalKu Inti
 
 ## Fase 0 — Fondasi
 - [x] T1 Setup proyek, dependensi, aset, app.json, Jest
 - [x] T2 Token desain + komponen dasar
 - [x] T3 Overlay & input khusus
-- [x] T4 Tipe & aturan domain + unit test
+- [x] T4 Tipe & aturan domain inti + unit test
 - [x] T5 Store lokal, seed, persistensi
-- [x] Checkpoint A: app boot, komponen tampil, test domain & store lulus
+- [x] Checkpoint A: app boot, komponen tampil, test domain & seed lulus
 
-## Fase 1 — Auth, setup, shell, beranda
-- [x] T6 Onboarding, Masuk, Daftar, Lupa Password, Gabung
-- [x] T7 Setup bisnis 2 langkah
-- [x] T8 Root layout, guards, tab bar
-- [x] T9 Beranda owner & karyawan
-- [x] Checkpoint B: daftar → setup → beranda kosong; login demo owner/karyawan
+## Fase 1 — Auth ramping & shell
+- [x] T6 Masuk dengan masuk cepat demo
+- [x] T7 Hapus onboarding, daftar, gabung, lupa password, setup bisnis
+- [x] T8 Root layout, guard auth/role, tab bar 5 tab
+- [x] T9 Beranda ringkas
+- [x] Checkpoint B: masuk owner/karyawan langsung ke beranda
 
-## Fase 2 — Armada, monetisasi, pelanggan
-- [x] T10 Langganan, PaywallSheet, Mode Demo
+## Fase 2 — Mobil, paket, pelanggan
+- [x] T10 Langganan Free vs Pro, PaywallSheet
 - [x] T11 Daftar & Detail Mobil
 - [x] T12 Form Tambah/Edit/Arsip Mobil + gate paywall
-- [x] T13 Pelanggan
-- [x] Checkpoint C: paywall mobil ke-6, CRUD pelanggan, karyawan read-only armada
+- [x] T13 Pelanggan (daftar, cari, filter, detail, form, blacklist)
+- [x] Checkpoint C: paywall mobil ke-6, CRUD pelanggan, karyawan hanya lihat armada
 
-## Fase 3 — Booking & operasional
+## Fase 3 — Booking & operasional ringan
 - [x] T14 Daftar & Detail Booking
-- [x] T15 Buat Booking
-- [x] T16 Check-out, Check-in, Pembatalan
+- [x] T15 Buat Booking tanpa pembayaran
+- [x] T16 Check-out, Check-in ringan, Pembatalan
 - [x] T17 Catat Pembayaran + Invoice
 - [x] Checkpoint D: siklus booking lengkap
 
-## Fase 4 — Lainnya, tim, laporan, peta, pengaturan
+## Fase 4 — Lainnya, tim, laporan, pengaturan
 - [x] T18 Lainnya, Profil, Bantuan, Keluar
-- [x] T19 Tim & Karyawan + undangan
-- [x] T20 Laporan
-- [x] T21 Peta Armada + Detail Pelacakan + mock API
-- [x] T22 Pengaturan Akun & Bisnis
+- [x] T19 Tim + tambah karyawan langsung + aktif/nonaktif
+- [x] T20 Laporan bulanan (ringkasan Free, rincian/ekspor Pro)
+- [x] T21 Pengaturan Bisnis + reset data demo
 - [x] Checkpoint E: semua menu berfungsi, role & paket teruji
 
-## Fase 5 — Polish & QA
-- [x] T23 Polish state, validasi, aksesibilitas, copy
-- [x] T24 QA akhir + dokumentasi demo
+## Fase 5 — Pembersihan & QA
+- [x] T22 Hapus peta, tracking, mock API, dan rute lama
+- [x] T23 Typecheck, lint, unit test, expo-doctor, ekspor web
+- [x] T24 Perbarui README, spec, dan tasks
 - [x] Checkpoint F: siap direview

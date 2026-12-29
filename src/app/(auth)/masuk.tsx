@@ -1,6 +1,5 @@
-import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/ui/AppText";
 import { Avatar } from "@/components/ui/Avatar";
@@ -50,10 +49,10 @@ export default function MasukScreen() {
     <Screen contentStyle={{ gap: 18, paddingTop: 20 }}>
       <TopBarBrand />
 
-      <View style={{ marginTop: 18, gap: 6 }}>
+      <View style={{ marginTop: 14, gap: 6 }}>
         <AppText variant="display">Masuk</AppText>
         <AppText variant="body" color={colors.muted}>
-          Kelola armada, booking, dan pembayaran rental Anda dari satu aplikasi.
+          Catat siapa menyewa mobil apa, kapan, dan sudah dibayar berapa.
         </AppText>
       </View>
 
@@ -70,7 +69,6 @@ export default function MasukScreen() {
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
-          textContentType="username"
         />
         <Input
           label="Kata sandi"
@@ -83,32 +81,11 @@ export default function MasukScreen() {
           icon="lock-closed-outline"
           secureTextEntry
           autoCapitalize="none"
-          textContentType="password"
           error={error || undefined}
           onSubmitEditing={submit}
           returnKeyType="done"
         />
-        <Pressable
-          onPress={() => router.push("/lupa-password")}
-          hitSlop={6}
-          style={{ alignSelf: "flex-end" }}
-          accessibilityRole="button"
-        >
-          <AppText variant="smallStrong" color={colors.primaryDark}>
-            Lupa kata sandi?
-          </AppText>
-        </Pressable>
         <Button label="Masuk" size="lg" icon="log-in-outline" onPress={submit} />
-        <View style={styles.linkRow}>
-          <AppText variant="small" color={colors.muted}>
-            Belum punya akun?{" "}
-          </AppText>
-          <Pressable onPress={() => router.push("/daftar")} hitSlop={6} accessibilityRole="button">
-            <AppText variant="smallStrong" color={colors.primaryDark}>
-              Daftar akun baru
-            </AppText>
-          </Pressable>
-        </View>
       </Card>
 
       <View style={styles.dividerRow}>
@@ -120,7 +97,7 @@ export default function MasukScreen() {
       </View>
 
       <View style={{ gap: 10 }}>
-        <Card onPress={() => demo("owner")} style={{ gap: 12 }}>
+        <Card onPress={() => demo("owner")}>
           <View style={styles.demoRow}>
             <Avatar name="Budi Santoso" />
             <View style={{ flex: 1 }}>
@@ -139,7 +116,7 @@ export default function MasukScreen() {
             </View>
           </View>
         </Card>
-        <Card onPress={() => demo("employee")} style={{ gap: 12 }}>
+        <Card onPress={() => demo("employee")}>
           <View style={styles.demoRow}>
             <Avatar name="Dedi Kurniawan" tone="neutral" />
             <View style={{ flex: 1 }}>
@@ -165,24 +142,11 @@ export default function MasukScreen() {
         icon="key-outline"
         message={`Kata sandi semua akun demo: ${DEMO_PASSWORD}. Data tersimpan lokal di perangkat Anda.`}
       />
-
-      <Button
-        label="Karyawan? Gabung lewat undangan"
-        variant="outline"
-        icon="people-outline"
-        onPress={() => router.push("/gabung")}
-      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  linkRow: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    flexWrap: "wrap",
-  },
   dividerRow: {
     flexDirection: "row",
     alignItems: "center",

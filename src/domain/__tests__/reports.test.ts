@@ -16,8 +16,6 @@ const baseBooking: Booking = {
   durationDays: 3,
   pricePerDay: 400000,
   rentalSubtotal: 1200000,
-  addonDelivery: false,
-  addonFee: 0,
   totalBill: 1200000,
   status: "selesai",
   createdAt: iso(11, 1),
@@ -29,21 +27,11 @@ const booking = (overrides: Partial<Booking> = {}): Booking => ({
   ...overrides,
 });
 
-const checkin = (at: string, depositUsed: number) => ({
+const checkin = (at: string, extraFee: number) => ({
   at,
   odometer: 10000,
   fuelPercent: 90,
-  photos: [],
-  lateHours: 0,
-  lateFee: 0,
-  extraKm: 0,
-  extraKmFee: 0,
-  fuelFee: 0,
-  damageFee: 0,
-  totalAdditional: depositUsed,
-  depositHeld: 500000,
-  depositUsed,
-  depositReturned: 500000 - depositUsed,
+  extraFee,
 });
 
 const payment = (overrides: Partial<Payment> & Pick<Payment, "id">): Payment => ({
@@ -61,27 +49,9 @@ const car = (id: string, overrides: Partial<Car> = {}): Car => ({
   businessId: "biz",
   brand: "Mitsubishi",
   model: "Xpander",
-  year: 2023,
-  color: "Putih",
   plate: "B 1455 TYZ",
-  transmission: "Matic",
-  fuel: "Bensin",
-  seats: 7,
   pricePerDay: 400000,
-  deposit: 500000,
   status: "tersedia",
-  documents: {},
-  location: {
-    latitude: -6.26,
-    longitude: 106.81,
-    address: "Kemang",
-    updatedAt: iso(11, 1),
-    speedKph: 0,
-    isOnline: true,
-    signal: "kuat",
-    engineOn: false,
-    geofence: { name: "Garasi", radiusKm: 3 },
-  },
   createdAt: iso(10, 1),
   ...overrides,
 });
@@ -90,19 +60,13 @@ describe("revenueInRange", () => {
   const start = new Date(2026, 11, 1, 0, 0, 0);
   const endExclusive = new Date(2027, 0, 1, 0, 0, 0);
 
-  it("counts DP, pelunasan, and used deposit while excluding held deposit", () => {
+  it("counts DP and pelunasan in the period", () => {
     const payments: Payment[] = [
       payment({ id: "p1", type: "dp", amount: 500000, date: iso(11, 5) }),
       payment({ id: "p2", type: "pelunasan", amount: 500000, date: iso(11, 6) }),
-      payment({ id: "p3", type: "deposit", amount: 750000, date: iso(11, 6) }),
-      payment({ id: "p4", type: "dp", amount: 300000, date: iso(10, 30) }),
+      payment({ id: "p3", type: "dp", amount: 300000, date: iso(10, 30) }),
     ];
-    const bookings: Booking[] = [
-      booking({ checkin: checkin(iso(11, 8, 11), 150000) }),
-      booking({ id: "b2", checkin: checkin(iso(10, 20), 999000) }),
-    ];
-    // 500k + 500k - 0 (deposit excluded) + 150k (used deposit in Dec) = 1.150.000
-    expect(revenueInRange(payments, bookings, start, endExclusive)).toBe(1150000);
+    expect(revenueInRange(payments, start, endExclusive)).toBe(1000000);
   });
 
   it("subtracts refunds recorded in the period", () => {
@@ -110,7 +74,7 @@ describe("revenueInRange", () => {
       payment({ id: "p1", type: "dp", amount: 500000, date: iso(11, 5) }),
       payment({ id: "p2", type: "refund", amount: 200000, date: iso(11, 10) }),
     ];
-    expect(revenueInRange(payments, [], start, endExclusive)).toBe(300000);
+    expect(revenueInRange(payments, start, endExclusive)).toBe(300000);
   });
 
   it("ignores payments outside the period boundaries", () => {
@@ -118,7 +82,7 @@ describe("revenueInRange", () => {
       payment({ id: "p1", type: "dp", amount: 100000, date: start.toISOString() }),
       payment({ id: "p2", type: "dp", amount: 200000, date: endExclusive.toISOString() }),
     ];
-    expect(revenueInRange(payments, [], start, endExclusive)).toBe(100000);
+    expect(revenueInRange(payments, start, endExclusive)).toBe(100000);
   });
 });
 
@@ -156,31 +120,28 @@ describe("buildReport", () => {
         carId: "c1",
         startAt: iso(10, 20, 9),
         endAt: iso(10, 25, 9),
-        checkin: checkin(iso(10, 25, 11), 50000),
+        checkin: checkin(iso(10, 25, 11), 0),
         createdAt: iso(10, 18),
       }),
     ];
     const payments: Payment[] = [
       payment({ id: "p1", bookingId: "b1", type: "dp", amount: 600000, date: iso(11, 1) }),
-      payment({ id: "p2", bookingId: "b1", type: "pelunasan", amount: 600000, date: iso(11, 2) }),
-      payment({ id: "p3", bookingId: "b1", type: "deposit", amount: 500000, date: iso(11, 5) }),
-      payment({ id: "p4", bookingId: "b2", type: "dp", amount: 300000, date: iso(11, 15) }),
-      payment({ id: "p5", bookingId: "b3", type: "dp", amount: 200000, date: iso(11, 3) }),
-      payment({ id: "p6", bookingId: "b3", type: "refund", amount: 200000, date: iso(11, 10) }),
-      payment({ id: "p7", bookingId: "b4", type: "dp", amount: 1200000, date: iso(10, 20) }),
+      payment({ id: "p2", bookingId: "b1", type: "pelunasan", amount: 700000, date: iso(11, 2) }),
+      payment({ id: "p3", bookingId: "b2", type: "dp", amount: 300000, date: iso(11, 15) }),
+      payment({ id: "p4", bookingId: "b3", type: "dp", amount: 200000, date: iso(11, 3) }),
+      payment({ id: "p5", bookingId: "b3", type: "refund", amount: 200000, date: iso(11, 10) }),
+      payment({ id: "p6", bookingId: "b4", type: "dp", amount: 1200000, date: iso(10, 20) }),
     ];
 
     const report = buildReport({
       cars,
       bookings,
       payments,
-      customers: [{ id: "cu1", name: "Reza Mahendra" }],
       start,
       endExclusive,
-      now: new Date(2026, 11, 20, 10),
     });
 
-    // DP 600k + pelunasan 600k + DP 300k + DP 200k - refund 200k + depositUsed 100k.
+    // DP 600k + pelunasan 700k + DP 300k + DP 200k - refund 200k.
     expect(report.revenue).toBe(1600000);
     expect(report.completedBookings).toBe(1);
     expect(report.totalBookings).toBe(2);
@@ -199,14 +160,13 @@ describe("buildReport", () => {
 
     // Transaksi terbaru hanya dalam periode dan urut terbaru lebih dulu.
     expect(report.recentPayments.map((p) => p.id)).toEqual([
-      "p4",
-      "p6",
       "p3",
       "p5",
+      "p4",
       "p2",
       "p1",
     ]);
-    expect(report.recentPayments.some((p) => p.id === "p7")).toBe(false);
+    expect(report.recentPayments.some((p) => p.id === "p6")).toBe(false);
   });
 
   it("returns zeroed summary when there is no data", () => {
@@ -214,7 +174,6 @@ describe("buildReport", () => {
       cars: [],
       bookings: [],
       payments: [],
-      customers: [],
       start,
       endExclusive,
     });

@@ -10,7 +10,7 @@ export const bookingCustomer = <T extends { id: string }>(customers: T[], id: st
 export const bookingScheduleText = (booking: { startAt: string; endAt: string }): string =>
   `${formatDateRange(booking.startAt, booking.endAt)} · ${formatTime(booking.startAt)}`;
 
-export const ACTIVE_BOOKING_STATUSES = ["menunggu_bayar", "akan_datang", "sedang_berjalan"] as const;
+export const ACTIVE_BOOKING_STATUSES = ["akan_datang", "sedang_berjalan"] as const;
 
 export const isBookingActive = (status: string): boolean =>
   (ACTIVE_BOOKING_STATUSES as readonly string[]).includes(status);
@@ -18,9 +18,8 @@ export const isBookingActive = (status: string): boolean =>
 export const bookingStatusRank: Record<string, number> = {
   sedang_berjalan: 0,
   akan_datang: 1,
-  menunggu_bayar: 2,
-  selesai: 3,
-  batal: 4,
+  selesai: 2,
+  batal: 3,
 };
 
 /** Urutan daftar booking: yang sedang berjalan/akan datang dulu, riwayat terbaru setelahnya. */

@@ -4,11 +4,17 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { colors, font } from "@/constants/theme";
 
-const TAB_ICONS: Record<string, { active: React.ComponentProps<typeof Ionicons>["name"]; inactive: React.ComponentProps<typeof Ionicons>["name"] }> = {
+const TAB_ICONS: Record<
+  string,
+  {
+    active: React.ComponentProps<typeof Ionicons>["name"];
+    inactive: React.ComponentProps<typeof Ionicons>["name"];
+  }
+> = {
   beranda: { active: "home", inactive: "home-outline" },
-  mobil: { active: "car-sport", inactive: "car-sport-outline" },
   booking: { active: "calendar", inactive: "calendar-outline" },
-  peta: { active: "map", inactive: "map-outline" },
+  mobil: { active: "car-sport", inactive: "car-sport-outline" },
+  pelanggan: { active: "people", inactive: "people-outline" },
   lainnya: { active: "menu", inactive: "menu-outline" },
 };
 
@@ -53,9 +59,9 @@ export default function TabsLayout() {
       })}
     >
       <Tabs.Screen name="beranda" options={{ title: "Beranda" }} />
-      <Tabs.Screen name="mobil" options={{ title: "Mobil" }} />
       <Tabs.Screen name="booking" options={{ title: "Booking" }} />
-      <Tabs.Screen name="peta" options={{ title: "Peta" }} />
+      <Tabs.Screen name="mobil" options={{ title: "Mobil" }} />
+      <Tabs.Screen name="pelanggan" options={{ title: "Pelanggan" }} />
       <Tabs.Screen name="lainnya" options={{ title: "Lainnya" }} />
     </Tabs>
   );

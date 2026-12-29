@@ -4,12 +4,11 @@ import type { AppData, AppState } from "@/domain/types";
 
 import { createSeedData } from "./seed";
 
-const STORAGE_KEY = "@rentalku/state/v1";
+const STORAGE_KEY = "@rentalku/state/v2";
 
 export const emptyData = (): AppData => ({
   businesses: [],
   users: [],
-  invites: [],
   cars: [],
   customers: [],
   bookings: [],
@@ -19,7 +18,6 @@ export const emptyData = (): AppData => ({
 export function createInitialState(now: Date = new Date()): AppState {
   return {
     hydrated: true,
-    onboardingSeen: false,
     session: { userId: null },
     data: createSeedData(now),
   };
@@ -38,14 +36,12 @@ export async function loadState(): Promise<AppState> {
       !Array.isArray(data.cars) ||
       !Array.isArray(data.customers) ||
       !Array.isArray(data.bookings) ||
-      !Array.isArray(data.payments) ||
-      !Array.isArray(data.invites)
+      !Array.isArray(data.payments)
     ) {
       return createInitialState();
     }
     return {
       hydrated: true,
-      onboardingSeen: Boolean(parsed.onboardingSeen),
       session: {
         userId:
           typeof parsed.session?.userId === "string"
@@ -63,7 +59,6 @@ export async function saveState(state: AppState): Promise<void> {
   try {
     const snapshot: AppState = {
       hydrated: true,
-      onboardingSeen: state.onboardingSeen,
       session: state.session,
       data: state.data,
     };

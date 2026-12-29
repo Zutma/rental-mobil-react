@@ -1,7 +1,7 @@
 import { toDate } from "./date";
 import type { Booking, Car } from "./types";
 
-export const BLOCKING_BOOKING_STATUSES = ["menunggu_bayar", "akan_datang", "sedang_berjalan"] as const;
+export const BLOCKING_BOOKING_STATUSES = ["akan_datang", "sedang_berjalan"] as const;
 
 export const rangesOverlap = (
   aStart: string | number | Date,

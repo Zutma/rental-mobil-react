@@ -14,10 +14,9 @@ export default function Index() {
       </View>
     );
   }
-  if (!currentUser) {
-    return <Redirect href={state.onboardingSeen ? "/masuk" : "/onboarding"} />;
+  if (!currentUser || !business) {
+    return <Redirect href="/masuk" />;
   }
-  if (!business) return <Redirect href="/setup" />;
   return <Redirect href="/beranda" />;
 }
 

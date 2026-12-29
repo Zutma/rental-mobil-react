@@ -8,7 +8,6 @@ export const CAR_STATUS_LABEL: Record<CarStatus, string> = {
 };
 
 export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
-  menunggu_bayar: "Menunggu Bayar",
   akan_datang: "Akan Datang",
   sedang_berjalan: "Sedang Berjalan",
   selesai: "Selesai",
@@ -25,7 +24,6 @@ export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
 export const PAYMENT_TYPE_LABEL: Record<PaymentType, string> = {
   dp: "DP",
   pelunasan: "Pelunasan",
-  deposit: "Deposit",
   refund: "Refund",
 };
 
@@ -37,9 +35,5 @@ export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {
 
 export const PLAN_LABEL: Record<PlanId, string> = {
   free: "Free",
-  trial: "Pro Trial",
   pro: "Pro",
 };
-
-export const TRANSMISSION_OPTIONS = ["Matic", "Manual"] as const;
-export const FUEL_OPTIONS = ["Bensin", "Diesel", "Listrik", "Hybrid"] as const;

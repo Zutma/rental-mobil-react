@@ -38,8 +38,7 @@ function RootNavigator() {
     return <View style={styles.loading} />;
   }
 
-  const loggedIn = Boolean(currentUser);
-  const hasBusiness = Boolean(currentUser && business);
+  const loggedIn = Boolean(currentUser && business);
 
   return (
     <>
@@ -55,10 +54,7 @@ function RootNavigator() {
         <Stack.Protected guard={!loggedIn}>
           <Stack.Screen name="(auth)" options={{ animation: "fade" }} />
         </Stack.Protected>
-        <Stack.Protected guard={loggedIn && !hasBusiness}>
-          <Stack.Screen name="(setup)" />
-        </Stack.Protected>
-        <Stack.Protected guard={hasBusiness}>
+        <Stack.Protected guard={loggedIn}>
           <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
           <Stack.Screen name="kendaraan/[id]" />
           <Stack.Screen name="kendaraan/tambah" />
@@ -68,19 +64,16 @@ function RootNavigator() {
           <Stack.Screen name="checkout/[id]" />
           <Stack.Screen name="checkin/[id]" />
           <Stack.Screen name="invoice/[id]" />
-          <Stack.Screen name="pelanggan/index" />
           <Stack.Screen name="pelanggan/[id]" />
           <Stack.Screen name="pelanggan/tambah" />
           <Stack.Screen name="pelanggan/edit/[id]" />
           <Stack.Screen name="tim/index" />
-          <Stack.Screen name="tim/undang" />
-          <Stack.Screen name="tim/[id]" />
+          <Stack.Screen name="tim/tambah" />
           <Stack.Screen name="laporan" />
           <Stack.Screen name="langganan" />
           <Stack.Screen name="pengaturan" />
           <Stack.Screen name="profil" />
           <Stack.Screen name="bantuan" />
-          <Stack.Screen name="peta/[id]" />
         </Stack.Protected>
       </Stack>
     </>

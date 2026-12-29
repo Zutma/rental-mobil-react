@@ -6,7 +6,6 @@ import type { Booking, Car, Payment } from "./types";
 
 export const revenueInRange = (
   payments: Payment[],
-  bookings: Booking[],
   start: Date,
   endExclusive: Date,
 ): number => {
@@ -15,11 +14,6 @@ export const revenueInRange = (
     if (!isWithin(p.date, start, endExclusive)) continue;
     if (p.type === "dp" || p.type === "pelunasan") revenue += p.amount;
     else if (p.type === "refund") revenue -= p.amount;
-  }
-  for (const b of bookings) {
-    if (b.checkin && b.checkin.depositUsed > 0 && isWithin(b.checkin.at, start, endExclusive)) {
-      revenue += b.checkin.depositUsed;
-    }
   }
   return revenue;
 };
@@ -38,27 +32,27 @@ export const buildReport = ({
   cars,
   bookings,
   payments,
-  customers,
   start,
   endExclusive,
-  now = new Date(),
 }: {
   cars: Car[];
   bookings: Booking[];
   payments: Payment[];
-  customers: { id: string; name: string }[];
   start: Date;
   endExclusive: Date;
-  now?: Date;
 }): ReportSummary => {
-  const revenue = revenueInRange(payments, bookings, start, endExclusive);
+  const revenue = revenueInRange(payments, start, endExclusive);
   const relevantBookings = bookings.filter(
-    (b) => b.status !== "batal" && toDate(b.startAt).getTime() < endExclusive.getTime() && toDate(b.endAt).getTime() >= start.getTime(),
+    (b) =>
+      b.status !== "batal" &&
+      toDate(b.startAt).getTime() < endExclusive.getTime() &&
+      toDate(b.endAt).getTime() >= start.getTime(),
   );
   const completed = bookings.filter(
     (b) =>
       b.status === "selesai" &&
-      ((b.checkin && isWithin(b.checkin.at, start, endExclusive)) || isWithin(b.endAt, start, endExclusive)),
+      ((b.checkin && isWithin(b.checkin.at, start, endExclusive)) ||
+        isWithin(b.endAt, start, endExclusive)),
   );
 
   const receivables = bookings

@@ -11,9 +11,8 @@
       "supportsTablet": false,
       "bundleIdentifier": "id.rentalku.app",
       "infoPlist": {
-        "NSLocationWhenInUseUsageDescription": "RentalKu memakai lokasi Anda untuk menampilkan posisi Anda di peta armada.",
-        "NSPhotoLibraryUsageDescription": "RentalKu memakai galeri untuk foto kendaraan, logo bisnis, dan bukti pembayaran.",
-        "NSCameraUsageDescription": "RentalKu memakai kamera untuk memotret kendaraan dan bukti pembayaran."
+        "NSPhotoLibraryUsageDescription": "RentalKu memakai galeri untuk foto kendaraan.",
+        "NSCameraUsageDescription": "RentalKu memakai kamera untuk memotret kendaraan."
       }
     },
     "android": {
@@ -21,11 +20,7 @@
       "adaptiveIcon": {
         "backgroundColor": "#FAF7F2",
         "foregroundImage": "./assets/images/rentalku/icon.png"
-      },
-      "permissions": [
-        "ACCESS_COARSE_LOCATION",
-        "ACCESS_FINE_LOCATION"
-      ]
+      }
     },
     "web": {
       "output": "server",
@@ -44,14 +39,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "RentalKu memakai galeri untuk foto kendaraan, logo bisnis, dan bukti pembayaran.",
-          "cameraPermission": "RentalKu memakai kamera untuk memotret kendaraan dan bukti pembayaran."
-        }
-      ],
-      [
-        "expo-location",
-        {
-          "locationWhenInUsePermission": "RentalKu memakai lokasi Anda untuk menampilkan posisi Anda di peta armada."
+          "photosPermission": "RentalKu memakai galeri untuk foto kendaraan.",
+          "cameraPermission": "RentalKu memakai kamera untuk memotret kendaraan."
         }
       ]
     ],

@@ -70,19 +70,16 @@ export function PaywallSheet({
       </View>
 
       <View style={styles.benefits}>
-        {[
-          "Mobil tanpa batas",
-          "Hingga 5 pengguna tim",
-          "Live GPS, geofence & riwayat 30 hari",
-          "Laporan lengkap + ekspor",
-        ].map((item) => (
-          <View key={item} style={styles.benefitRow}>
-            <Ionicons name="checkmark-circle" size={18} color={colors.success} />
-            <AppText variant="small" style={{ flex: 1 }}>
-              {item}
-            </AppText>
-          </View>
-        ))}
+        {["Mobil tanpa batas", "Hingga 5 pengguna tim", "Laporan rincian + ekspor teks"].map(
+          (item) => (
+            <View key={item} style={styles.benefitRow}>
+              <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+              <AppText variant="small" style={{ flex: 1 }}>
+                {item}
+              </AppText>
+            </View>
+          ),
+        )}
       </View>
     </BottomSheet>
   );

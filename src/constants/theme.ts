@@ -77,7 +77,6 @@ export const statusTones = {
     arsip: { bg: "#EEF0F2", fg: colors.muted },
   },
   booking: {
-    menunggu_bayar: { bg: colors.warningBg, fg: colors.warning },
     akan_datang: { bg: colors.infoBg, fg: colors.info },
     sedang_berjalan: { bg: colors.tint, fg: colors.primaryDark },
     selesai: { bg: colors.successBg, fg: colors.success },

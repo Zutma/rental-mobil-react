@@ -1,19 +1,18 @@
 import { DEMO_PASSWORD } from "@/domain/constants";
-import { countActiveCars, getEffectivePlan, seatsUsed } from "@/domain/plan";
+import { countActiveCars, countActiveUsers, getEffectivePlan } from "@/domain/plan";
 import { bookingTotals } from "@/domain/booking";
 
 import {
   createSeedData,
   DEMO_BUSINESS_ID,
   DEMO_EMPLOYEE_ID,
-  DEMO_INVITE_CODE,
   DEMO_OWNER_ID,
 } from "../seed";
 
 const fixedNow = () => new Date(2026, 11, 20, 10, 0, 0);
 
 describe("seed data Rental Budi", () => {
-  it("creates the demo business on Pro Trial with three users and one pending invite", () => {
+  it("creates the demo business on Pro with three active users", () => {
     const now = fixedNow();
     const data = createSeedData(now);
 
@@ -22,11 +21,10 @@ describe("seed data Rental Budi", () => {
     expect(business).toMatchObject({
       id: DEMO_BUSINESS_ID,
       name: "Rental Budi",
-      plan: "trial",
+      plan: "pro",
       logoInitials: "RB",
     });
-    expect(getEffectivePlan(business.plan, business.trialEndsAt, now)).toBe("trial");
-    expect(business.brands.length).toBeGreaterThan(0);
+    expect(getEffectivePlan(business.plan)).toBe("pro");
 
     expect(data.users.map((u) => u.id)).toEqual([DEMO_OWNER_ID, DEMO_EMPLOYEE_ID, "u-rina"]);
     expect(data.users.filter((u) => u.role === "owner")).toHaveLength(1);
@@ -34,18 +32,10 @@ describe("seed data Rental Budi", () => {
     expect(data.users.every((u) => u.status === "aktif" && u.businessId === DEMO_BUSINESS_ID)).toBe(
       true,
     );
-
-    expect(data.invites).toHaveLength(1);
-    expect(data.invites[0]).toMatchObject({
-      code: DEMO_INVITE_CODE,
-      status: "pending",
-      role: "employee",
-    });
-    // 3 pengguna aktif + 1 undangan tertunda = 4 kursi terpakai (batas Pro: 5).
-    expect(seatsUsed(data.users, data.invites, now)).toBe(4);
+    expect(countActiveUsers(data.users)).toBe(3);
   });
 
-  it("seeds five cars, eight customers, nine bookings, and seventeen payments", () => {
+  it("seeds five cars, eight customers, nine bookings, and eleven payments", () => {
     const data = createSeedData(fixedNow());
     expect(data.cars).toHaveLength(5);
     expect(countActiveCars(data.cars)).toBe(5);
@@ -68,8 +58,8 @@ describe("seed data Rental Budi", () => {
       "akan_datang",
       "akan_datang",
       "akan_datang",
+      "akan_datang",
       "batal",
-      "menunggu_bayar",
       "sedang_berjalan",
       "sedang_berjalan",
       "selesai",
@@ -77,7 +67,7 @@ describe("seed data Rental Budi", () => {
     ]);
     expect(new Set(data.bookings.map((b) => b.code)).size).toBe(9);
 
-    expect(data.payments).toHaveLength(17);
+    expect(data.payments).toHaveLength(11);
     const bookingIds = new Set(data.bookings.map((b) => b.id));
     const carIds = new Set(data.cars.map((c) => c.id));
     const customerIds = new Set(data.customers.map((c) => c.id));
@@ -91,7 +81,7 @@ describe("seed data Rental Budi", () => {
     }
   });
 
-  it("keeps booking dates relative to now and a consistent running booking state", () => {
+  it("keeps booking dates relative to now and consistent booking state", () => {
     const now = fixedNow();
     const data = createSeedData(now);
 
@@ -104,17 +94,12 @@ describe("seed data Rental Budi", () => {
       expect(booking.checkin).toBeUndefined();
     }
 
-    // Booking selesai bk-006: deposit 500.000 dipakai 265.000, dikembalikan 235.000.
+    // Booking selesai bk-006: biaya tambahan check-in 100.000, lunas.
     const finished = data.bookings.find((b) => b.id === "bk-006")!;
-    expect(finished.checkin).toMatchObject({
-      depositHeld: 500000,
-      depositUsed: 265000,
-      depositReturned: 235000,
-      totalAdditional: 265000,
-    });
+    expect(finished.checkin?.extraFee).toBe(100000);
     const totals = bookingTotals(finished, data.payments);
+    expect(totals.billDue).toBe(1375000);
     expect(totals.remaining).toBe(0);
-    expect(totals.depositUsed).toBe(265000);
 
     // Booking batal bk-008 memiliki DP dan refund dengan nilai sama.
     const cancelled = data.bookings.find((b) => b.id === "bk-008")!;

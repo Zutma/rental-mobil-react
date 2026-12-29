@@ -9,15 +9,11 @@ import type { Car } from "@/domain/types";
 import { AppText } from "./ui/AppText";
 
 export function resolveCarPhotoSource(
-  car: Pick<Car, "photoKey" | "photoUri" | "photos">,
+  car: Pick<Car, "photoKey" | "photoUri">,
 ): number | { uri: string } | null {
-  const uri = car.photoUri ?? car.photos?.[0];
+  const uri = car.photoUri;
   if (uri && !uri.startsWith("sample://")) return { uri };
   if (car.photoKey && CAR_PHOTOS[car.photoKey]) return CAR_PHOTOS[car.photoKey];
-  if (car.photos) {
-    const real = car.photos.find((p) => !p.startsWith("sample://"));
-    if (real) return { uri: real };
-  }
   return null;
 }
 
@@ -28,7 +24,7 @@ export function CarPhoto({
   rounded = radius.lg,
   contentFit = "cover",
 }: {
-  car: Pick<Car, "photoKey" | "photoUri" | "photos" | "brand" | "model">;
+  car: Pick<Car, "photoKey" | "photoUri" | "brand" | "model">;
   height?: number;
   style?: StyleProp<ViewStyle>;
   rounded?: number;
