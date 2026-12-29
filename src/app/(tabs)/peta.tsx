@@ -20,11 +20,13 @@ import { colors, radius } from "@/constants/theme";
 import { formatDateShort, formatTime, relativeTime } from "@/domain/format";
 import type { CarStatus } from "@/domain/types";
 import { useApp } from "@/store/AppProvider";
+import { useTrackingPositions } from "@/hooks/useTracking";
 
 type Filter = "semua" | CarStatus;
 
 export default function PetaScreen() {
   const { business, businessCars, isOwner, effectivePlan, limits } = useApp();
+  const { byPlate, source } = useTrackingPositions(businessCars);
   const toast = useToast();
   const [filter, setFilter] = useState<Filter>("semua");
   const [userLocation, setUserLocation] = useState<{ latitude: number; longitude: number } | null>(
@@ -34,8 +36,25 @@ export default function PetaScreen() {
   const now = new Date();
 
   const activeCars = useMemo(
-    () => businessCars.filter((c) => c.status !== "arsip"),
-    [businessCars],
+    () =>
+      businessCars
+        .map((car) => {
+          const live = byPlate[car.plate];
+          if (!live) return car;
+          return {
+            ...car,
+            location: {
+              ...car.location,
+              latitude: live.latitude,
+              longitude: live.longitude,
+              speedKph: live.speedKph,
+              updatedAt: live.updatedAt,
+              isOnline: live.online,
+            },
+          };
+        })
+        .filter((c) => c.status !== "arsip"),
+    [businessCars, byPlate],
   );
 
   const counts = useMemo(() => {
@@ -189,7 +208,7 @@ export default function PetaScreen() {
                 </View>
               ) : null}
               <AppText variant="tiny" color={colors.subtle} style={{ marginLeft: "auto" }}>
-                {visibleCars.length} pin
+                {visibleCars.length} pin · Sumber: {source === "api" ? "Mock API" : "Simulasi lokal"}
               </AppText>
             </View>
           </Card>
