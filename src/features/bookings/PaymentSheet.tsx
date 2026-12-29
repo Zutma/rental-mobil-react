@@ -38,8 +38,10 @@ export function PaymentSheet({
   const [method, setMethod] = useState<PaymentMethod>("transfer");
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setError("");
     if (amount <= 0) {
       setError("Nominal pembayaran harus lebih dari Rp0.");
@@ -49,12 +51,14 @@ export function PaymentSheet({
       setError(`Nominal melebihi sisa tagihan (${formatRupiah(totals.remaining)}).`);
       return;
     }
-    const result = addPayment({
+    setSaving(true);
+    const result = await addPayment({
       bookingId: booking.id,
       amount,
       method,
       note: note.trim() || undefined,
     });
+    setSaving(false);
     if (!result.ok) {
       setError(result.error ?? "Gagal mencatat pembayaran.");
       return;
@@ -68,11 +72,19 @@ export function PaymentSheet({
   return (
     <BottomSheet
       visible={visible}
-      onClose={onClose}
-      title="Catat Pembayaran"
+      onClose={saving ? () => undefined : onClose}
+      title="Tambah Pembayaran"
       subtitle={`${booking.code} · sisa tagihan ${formatRupiah(totals.remaining)}`}
       maxHeight="86%"
-      footer={<Button label="Simpan Pembayaran" icon="checkmark-circle-outline" size="lg" onPress={submit} />}
+      footer={
+        <Button
+          label="Simpan Pembayaran"
+          icon="checkmark-circle-outline"
+          size="lg"
+          loading={saving}
+          onPress={() => void submit()}
+        />
+      }
     >
       <View style={{ gap: 14 }}>
         <View style={styles.summary}>
@@ -109,18 +121,22 @@ export function PaymentSheet({
         />
         <View style={styles.quickRow}>
           <Button
-            label="DP 50%"
+            label="Bayar 50%"
             variant="secondary"
             size="sm"
+            fullWidth={false}
+            style={{ flex: 1 }}
             onPress={() => {
-              setAmount(Math.round(totals.remaining * 0.5));
+              setAmount(Math.max(1, Math.round(totals.remaining * 0.5)));
               setError("");
             }}
           />
           <Button
-            label="Lunasi"
+            label="Bayar Lunas"
             variant="secondary"
             size="sm"
+            fullWidth={false}
+            style={{ flex: 1 }}
             onPress={() => {
               setAmount(totals.remaining);
               setError("");

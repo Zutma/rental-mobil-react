@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { AppHeader } from "@/components/ui/Header";
 import { IconBox, ListRow, type IconName } from "@/components/ui/Layout";
+import { AppRefreshControl } from "@/components/ui/Refresh";
 import { Screen } from "@/components/ui/Screen";
+import { SyncBanner } from "@/components/ui/SyncBanner";
 import { useToast } from "@/components/ui/Toast";
 import { colors } from "@/constants/theme";
 import { PLAN_LABEL } from "@/domain/labels";
@@ -84,16 +86,22 @@ export default function LainnyaScreen() {
     },
   ];
 
-  const confirmLogout = () => {
+  const confirmLogout = async () => {
     setLogoutOpen(false);
-    logout();
+    await logout();
     toast.show("Anda telah keluar.", "info");
     router.replace("/masuk");
   };
 
   return (
-    <Screen withTabBar contentStyle={{ gap: 16 }}>
+    <Screen
+      withTabBar
+      contentStyle={{ gap: 16 }}
+      refreshControl={<AppRefreshControl />}
+    >
       <AppHeader title="Lainnya" showBack={false} />
+
+      <SyncBanner />
 
       <Card style={{ gap: 12 }}>
         <View style={styles.profileRow}>
@@ -147,7 +155,7 @@ export default function LainnyaScreen() {
       />
 
       <AppText variant="tiny" color={colors.subtle} align="center">
-        RentalKu · Data tersimpan lokal di perangkat
+        RentalKu · Data tersimpan di Supabase
       </AppText>
 
       <ConfirmDialog
@@ -157,7 +165,7 @@ export default function LainnyaScreen() {
         confirmLabel="Keluar"
         tone="danger"
         icon="log-out-outline"
-        onConfirm={confirmLogout}
+        onConfirm={() => void confirmLogout()}
         onCancel={() => setLogoutOpen(false)}
       />
     </Screen>

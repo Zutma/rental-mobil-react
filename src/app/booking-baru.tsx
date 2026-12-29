@@ -66,6 +66,8 @@ export default function BookingBaruScreen() {
   const [draftEnd, setDraftEnd] = useState<Date | undefined>(endAt);
 
   const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [quickSaving, setQuickSaving] = useState(false);
 
   const customer = businessCustomers.find((c) => c.id === customerId);
   const car = businessCars.find((c) => c.id === carId);
@@ -142,7 +144,8 @@ export default function BookingBaruScreen() {
     setFormError("");
   };
 
-  const submitQuickCustomer = () => {
+  const submitQuickCustomer = async () => {
+    if (quickSaving) return;
     setQuickError("");
     if (newName.trim().length < 2) {
       setQuickError("Nama minimal 2 karakter.");
@@ -152,13 +155,14 @@ export default function BookingBaruScreen() {
       setQuickError("Nomor HP minimal 9 digit.");
       return;
     }
-    const result = saveCustomer({ name: newName, phone: newPhone });
+    setQuickSaving(true);
+    const result = await saveCustomer({ name: newName, phone: newPhone });
+    setQuickSaving(false);
     if (!result.ok || !result.id) {
       setQuickError(result.error ?? "Gagal menyimpan pelanggan.");
       return;
     }
-    const created = { id: result.id, name: newName.trim(), phone: newPhone };
-    setCustomerId(created.id);
+    setCustomerId(result.id);
     setNewName("");
     setNewPhone("");
     setQuickAdd(false);
@@ -173,7 +177,8 @@ export default function BookingBaruScreen() {
     setFormError("");
   };
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setFormError("");
     if (!customer) {
       setFormError("Pilih pelanggan terlebih dahulu.");
@@ -187,19 +192,21 @@ export default function BookingBaruScreen() {
       setFormError("Mobil tidak tersedia pada jadwal tersebut.");
       return;
     }
-    const result = createBooking({
+    setSaving(true);
+    const result = await createBooking({
       carId: car.id,
       customerId: customer.id,
       startAt: startAt.toISOString(),
       endAt: endAt.toISOString(),
       notes: notes.trim() || undefined,
     });
+    setSaving(false);
     if (!result.ok || !result.id) {
       setFormError(result.error ?? "Gagal membuat booking.");
       toast.show(result.error ?? "Gagal membuat booking.", "error");
       return;
     }
-    toast.show("Booking berhasil dibuat.");
+    toast.show("Booking berhasil dibuat. Catat pembayaran di halaman detail.");
     router.replace(`/booking-detail/${result.id}`);
   };
 
@@ -210,7 +217,8 @@ export default function BookingBaruScreen() {
           label="Simpan Booking"
           size="lg"
           icon="checkmark-circle-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >
@@ -324,7 +332,7 @@ export default function BookingBaruScreen() {
             </AppText>
           </View>
           <AppText variant="caption" color={colors.muted}>
-            Pembayaran dicatat terpisah dari halaman detail booking.
+            Setelah disimpan, pembayaran dicatat di halaman detail booking.
           </AppText>
         </Card>
       ) : null}
@@ -388,7 +396,12 @@ export default function BookingBaruScreen() {
                 {quickError}
               </AppText>
             ) : null}
-            <Button label="Simpan Pelanggan" size="sm" onPress={submitQuickCustomer} />
+            <Button
+              label="Simpan Pelanggan"
+              size="sm"
+              loading={quickSaving}
+              onPress={() => void submitQuickCustomer()}
+            />
           </Card>
         ) : null}
 

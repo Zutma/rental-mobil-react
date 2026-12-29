@@ -34,6 +34,7 @@ export default function CheckinScreen() {
   const [extraFee, setExtraFee] = useState(0);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const booking = businessBookings.find((b) => b.id === id);
 
@@ -59,18 +60,21 @@ export default function CheckinScreen() {
   const totals = bookingTotals(booking, businessPayments);
   const remainingAfter = Math.max(0, totals.billDue + extraFee - totals.billPaid);
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setError("");
     if (extraFee < 0) {
       setError("Biaya tambahan tidak boleh negatif.");
       return;
     }
-    const result = checkinBooking(booking.id, {
+    setSaving(true);
+    const result = await checkinBooking(booking.id, {
       odometer: odometer > 0 ? odometer : undefined,
       fuelPercent,
       notes: notes.trim() || undefined,
       extraFee,
     });
+    setSaving(false);
     if (!result.ok) {
       setError(result.error ?? "Gagal melakukan check-in.");
       toast.show(result.error ?? "Gagal melakukan check-in.", "error");
@@ -91,7 +95,8 @@ export default function CheckinScreen() {
           label="Konfirmasi Check-in"
           size="lg"
           icon="log-in-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >

@@ -11,7 +11,9 @@ import { Card } from "@/components/ui/Card";
 import { ChipBar } from "@/components/ui/Chips";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AppHeader } from "@/components/ui/Header";
+import { AppRefreshControl } from "@/components/ui/Refresh";
 import { Screen } from "@/components/ui/Screen";
+import { SyncBanner } from "@/components/ui/SyncBanner";
 import { colors } from "@/constants/theme";
 import { formatRupiah } from "@/domain/format";
 import { countActiveCars, getPlanLimits } from "@/domain/plan";
@@ -70,7 +72,11 @@ export default function MobilScreen() {
   ];
 
   return (
-    <Screen withTabBar contentStyle={{ gap: 14 }}>
+    <Screen
+      withTabBar
+      contentStyle={{ gap: 14 }}
+      refreshControl={<AppRefreshControl />}
+    >
       <AppHeader
         title="Mobil"
         subtitle={
@@ -90,6 +96,8 @@ export default function MobilScreen() {
           ) : undefined
         }
       />
+
+      <SyncBanner />
 
       <ChipBar options={chipOptions} value={filter} onChange={setFilter} />
 

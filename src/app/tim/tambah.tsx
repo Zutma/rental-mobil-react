@@ -22,8 +22,10 @@ function TambahKaryawanForm() {
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setFormError("");
     const errs: Record<string, string> = {};
     if (name.trim().length < 2) errs.name = "Nama minimal 2 karakter.";
@@ -38,7 +40,9 @@ function TambahKaryawanForm() {
       return;
     }
 
-    const result = addEmployee({ name, email, password });
+    setSaving(true);
+    const result = await addEmployee({ name, email, password });
+    setSaving(false);
     if (!result.ok) {
       setFormError(result.error ?? "Gagal menambah karyawan.");
       toast.show(result.error ?? "Gagal menambah karyawan.", "error");
@@ -55,7 +59,8 @@ function TambahKaryawanForm() {
           label="Simpan Karyawan"
           size="lg"
           icon="checkmark-circle-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >
@@ -97,7 +102,7 @@ function TambahKaryawanForm() {
             setErrors((e) => ({ ...e, password: "" }));
           }}
           error={errors.password}
-          hint="Karyawan memakai email dan kata sandi ini untuk masuk di perangkat yang sama."
+          hint="Karyawan memakai email dan kata sandi ini untuk masuk ke aplikasi."
           secureTextEntry
           autoCapitalize="none"
           required

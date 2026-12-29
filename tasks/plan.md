@@ -3,12 +3,15 @@
 Source spec: `spec/SPEC-rentalku.md`
 
 ## Overview
-Menyederhanakan RentalKu menjadi produk inti yang ramping: **mencatat siapa menyewa mobil apa, kapan, dan sudah dibayar berapa**, dengan pembagian paket **Free vs Pro** untuk memenuhi tugas. Fokus pada alur booking, mobil, pelanggan, pembayaran, dan laporan ringkas tanpa fitur berlebihan.
+Menyederhanakan RentalKu menjadi produk inti yang ramping: **mencatat siapa menyewa mobil apa, kapan, dan sudah dibayar berapa**, dengan pembagian paket **Free vs Pro** untuk memenuhi tugas. Data bisnis disimpan di Supabase (PostgreSQL + Auth) dengan RLS per bisnis dan RPC untuk aturan bisnis. Fokus pada alur booking, mobil, pelanggan, pembayaran yang jelas, dan laporan ringkas tanpa fitur berlebihan.
 
 ## Architecture Decisions
-- Local-first: React Context, persistensi AsyncStorage (key `@rentalku/state/v2`), seed relatif tanggal, data ter-scope `businessId`.
-- Logika bisnis murni di `src/domain` (mudah diuji).
+- Backend Supabase: PostgreSQL + Auth; klien memakai `@supabase/supabase-js` dengan sesi dipersist di AsyncStorage.
+- Baca data lewat RLS select per `business_id`; semua penulisan lewat RPC `SECURITY DEFINER` (validasi, kuota paket, ketersediaan jadwal, pembayaran, pembatalan + pengembalian dana).
+- Logika bisnis murni di `src/domain` (mudah diuji dan dicerminkan di SQL).
+- Store React Context async (`AppProvider`): sesi, pemuatan workspace, aksi RPC + muat ulang, pull-to-refresh, state error/retry.
 - Navigasi Expo Router: root Stack + `Stack.Protected` (auth/app), tab utama Beranda, Booking, Mobil, Pelanggan, Lainnya.
+- Pembayaran: satu kartu ringkas (Total tagihan, Sudah dibayar, Sisa tagihan), tombol utama “Catat Pembayaran”, label ramah (Dibayar sebagian, Lunas, Dana dikembalikan), riwayat selalu tampil.
 - Tanpa peta, GPS, mock API, undangan, onboarding, trial, atau deposit.
 - Overlay (bottom sheet, confirm) komponen sendiri.
 
@@ -19,12 +22,12 @@ Menyederhanakan RentalKu menjadi produk inti yang ramping: **mencatat siapa meny
 - [x] Task 2: Token desain + komponen dasar
 - [x] Task 3: Overlay & input khusus
 - [x] Task 4: Tipe & aturan domain inti + unit test
-- [x] Task 5: Store lokal, seed, persistensi
+- [x] Task 5: Migrasi backend ke Supabase (schema, RLS, RPC, seed/demo installer, mapper) dan store async
 
 ### Fase 1 — Auth ramping & shell
-- [x] Task 6: Masuk dengan masuk cepat demo (owner/karyawan)
+- [x] Task 6: Masuk email/nomor HP + kata sandi via Supabase Auth, masuk cepat demo (owner/karyawan)
 - [x] Task 7: Hapus onboarding, daftar, gabung, lupa password, setup bisnis
-- [x] Task 8: Root layout, guard auth/role, tab bar 5 tab
+- [x] Task 8: Root layout, guard auth/role, tab bar 5 tab, state error/retry + pull-to-refresh
 - [x] Task 9: Beranda ringkas (booking hari ini, aktif, mobil disewa, uang masuk owner)
 
 ### Fase 2 — Mobil, paket, pelanggan
@@ -35,10 +38,10 @@ Menyederhanakan RentalKu menjadi produk inti yang ramping: **mencatat siapa meny
 
 ### Fase 3 — Booking & operasional ringan
 - [x] Task 14: Daftar & Detail Booking (chip status, kartu ringkas)
-- [x] Task 15: Buat Booking tanpa langkah pembayaran
+- [x] Task 15: Buat Booking tanpa langkah pembayaran, diarahkan ke detail dengan petunjuk pembayaran
 - [x] Task 16: Check-out & Check-in ringan (odometer, BBM, catatan, biaya tambahan check-in)
-- [x] Task 17: Catat Pembayaran + Invoice (salin & WhatsApp)
-- [x] Task 18: Pembatalan booking Akan Datang + refund otomatis
+- [x] Task 17: Perbaikan UX pembayaran (kartu tagihan, tombol utama Catat Pembayaran, riwayat selalu tampil) + Invoice (salin & WhatsApp)
+- [x] Task 18: Pembatalan booking Akan Datang + pengembalian dana otomatis
 
 ### Fase 4 — Lainnya, tim, laporan, pengaturan
 - [x] Task 19: Lainnya, Profil, Bantuan, Keluar
@@ -49,11 +52,13 @@ Menyederhanakan RentalKu menjadi produk inti yang ramping: **mencatat siapa meny
 ### Fase 5 — Pembersihan & QA
 - [x] Task 23: Hapus modul lama (peta, tracking, undangan, onboarding, mock API)
 - [x] Task 24: Typecheck, lint, unit test, expo-doctor, ekspor web, dokumentasi
+- [x] Task 25: Uji manual dengan proyek Supabase nyata (akun demo, CRUD, booking, pembayaran, batal/refund, paket Free/Pro, reset demo)
 
 ## Risks and Mitigations
 | Risk | Impact | Mitigation |
 |---|---|---|
 | Fitur melebar lagi | Sedang | Fokus pada inti; fitur baru di luar alur utama ditunda |
-| Data lokal hilang saat ganti perangkat | Sedang | Reset data demo tersedia di Pengaturan |
-| Seed tanggal basi | Rendah | Seed relatif terhadap hari ini |
+| Proyek Supabase gratis pause / butuh internet | Sedang | Pesan error + tombol Coba Lagi; dokumentasi di README |
+| Skema SQL belum teruji di instance nyata | Tinggi | Jalankan `schema.sql` lalu `seed.sql` di SQL Editor; panduan QA manual di README |
+| Seed tanggal basi | Rendah | Seed SQL relatif terhadap `demo_at()` (Asia/Jakarta) |
 | Build rilis butuh akun EAS | Rendah | Cukup Expo Go/web untuk demo; catat di README |

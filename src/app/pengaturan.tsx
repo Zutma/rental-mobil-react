@@ -26,10 +26,14 @@ function PengaturanContent() {
   const [email, setEmail] = useState(business?.email ?? "");
   const [error, setError] = useState("");
   const [resetOpen, setResetOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [resetting, setResetting] = useState(false);
 
-  const save = () => {
+  const save = async () => {
+    if (saving) return;
     setError("");
-    const result = updateBusiness({
+    setSaving(true);
+    const result = await updateBusiness({
       name,
       city: city.trim(),
       address: address.trim(),
@@ -37,6 +41,7 @@ function PengaturanContent() {
       whatsapp,
       email,
     });
+    setSaving(false);
     if (!result.ok) {
       setError(result.error ?? "Gagal menyimpan pengaturan.");
       toast.show(result.error ?? "Gagal menyimpan pengaturan.", "error");
@@ -45,9 +50,16 @@ function PengaturanContent() {
     toast.show("Pengaturan bisnis disimpan.");
   };
 
-  const confirmReset = () => {
+  const confirmReset = async () => {
+    if (resetting) return;
     setResetOpen(false);
-    resetDemo("pro");
+    setResetting(true);
+    const result = await resetDemo("pro");
+    setResetting(false);
+    if (!result.ok) {
+      toast.show(result.error ?? "Gagal mengembalikan data demo.", "error");
+      return;
+    }
     toast.show("Data demo dikembalikan ke kondisi awal.", "info");
     router.replace("/beranda");
   };
@@ -110,7 +122,12 @@ function PengaturanContent() {
           required
         />
         {error ? <InfoBanner tone="danger" title="Gagal menyimpan" message={error} /> : null}
-        <Button label="Simpan Pengaturan" icon="checkmark-circle-outline" onPress={save} />
+        <Button
+          label="Simpan Pengaturan"
+          icon="checkmark-circle-outline"
+          loading={saving}
+          onPress={() => void save()}
+        />
       </Card>
 
       <Card style={{ gap: 10 }}>
@@ -123,6 +140,7 @@ function PengaturanContent() {
           label="Kembalikan Data Demo"
           variant="outline"
           icon="refresh-outline"
+          loading={resetting}
           onPress={() => setResetOpen(true)}
         />
       </Card>
@@ -134,7 +152,7 @@ function PengaturanContent() {
         confirmLabel="Ya, Kembalikan"
         tone="danger"
         icon="refresh-outline"
-        onConfirm={confirmReset}
+        onConfirm={() => void confirmReset()}
         onCancel={() => setResetOpen(false)}
       />
     </Screen>

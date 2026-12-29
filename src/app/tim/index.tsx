@@ -22,6 +22,7 @@ function TeamContent() {
   const { business, businessUsers, isOwner, setUserStatus } = useApp();
   const toast = useToast();
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
 
   const plan = business?.plan ?? "free";
   const limits = getPlanLimits(plan);
@@ -40,8 +41,11 @@ function TeamContent() {
     router.push("/tim/tambah");
   };
 
-  const toggleStatus = (id: string, status: "aktif" | "nonaktif") => {
-    const result = setUserStatus(id, status);
+  const toggleStatus = async (id: string, status: "aktif" | "nonaktif") => {
+    if (busyId) return;
+    setBusyId(id);
+    const result = await setUserStatus(id, status);
+    setBusyId(null);
     if (!result.ok) {
       toast.show(result.error ?? "Gagal mengubah status karyawan.", "error");
       return;
@@ -123,8 +127,9 @@ function TeamContent() {
                 variant={employee.status === "aktif" ? "outline" : "secondary"}
                 size="sm"
                 icon={employee.status === "aktif" ? "pause-circle-outline" : "play-circle-outline"}
+                loading={busyId === employee.id}
                 onPress={() =>
-                  toggleStatus(
+                  void toggleStatus(
                     employee.id,
                     employee.status === "aktif" ? "nonaktif" : "aktif",
                   )
@@ -136,8 +141,8 @@ function TeamContent() {
       </View>
 
       <AppText variant="caption" color={colors.muted}>
-        Paket {PLAN_LABEL[plan]} · karyawan masuk di perangkat ini memakai email dan kata sandi
-        yang dibuat pemilik.
+        Paket {PLAN_LABEL[plan]} · karyawan masuk memakai email dan kata sandi yang dibuat
+        pemilik.
       </AppText>
 
       <PaywallSheet

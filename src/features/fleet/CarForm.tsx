@@ -43,12 +43,14 @@ export function CarForm({ car }: { car?: Car }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
   const [paywallOpen, setPaywallOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const limits = getPlanLimits(business?.plan ?? "free");
   const limitReached = !car && countActiveCars(businessCars) >= limits.maxCars;
   const statusLocked = !car ? false : car.status === "disewa" || car.status === "arsip";
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setFormError("");
     const errs: Record<string, string> = {};
     if (brand.trim().length < 2) errs.brand = "Merek wajib diisi.";
@@ -61,7 +63,8 @@ export function CarForm({ car }: { car?: Car }) {
       return;
     }
 
-    const result = saveCar(
+    setSaving(true);
+    const result = await saveCar(
       {
         brand,
         model,
@@ -73,6 +76,7 @@ export function CarForm({ car }: { car?: Car }) {
       },
       car?.id,
     );
+    setSaving(false);
     if (!result.ok) {
       setFormError(result.error ?? "Gagal menyimpan mobil.");
       if (result.error?.includes("Paket Free")) setPaywallOpen(true);
@@ -95,7 +99,8 @@ export function CarForm({ car }: { car?: Car }) {
           label={car ? "Simpan Perubahan" : "Simpan Mobil"}
           size="lg"
           icon="checkmark-circle-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >

@@ -14,7 +14,7 @@ const FAQ = [
   },
   {
     q: "Bagaimana mencatat pembayaran?",
-    a: "Buka detail booking, lalu tekan Catat Pembayaran. Masukkan nominal yang diterima dan metode pembayaran. Sistem menandai DP jika belum lunas, atau pelunasan jika nominal menutup sisa tagihan.",
+    a: "Buka detail booking, lalu tekan Catat Pembayaran. Masukkan nominal yang diterima dan metode pembayaran. Status menjadi Dibayar sebagian jika belum lunas, atau Lunas jika nominal menutup sisa tagihan.",
   },
   {
     q: "Apa itu check-out dan check-in?",
@@ -26,7 +26,7 @@ const FAQ = [
   },
   {
     q: "Di mana data disimpan?",
-    a: "Semua data tersimpan lokal di perangkat Anda. Tidak diperlukan koneksi internet untuk mencatat booking dan pembayaran.",
+    a: "Semua data tersimpan di database Supabase dan tersinkron antar perangkat. Aplikasi membutuhkan koneksi internet untuk membuka dan menyimpan data.",
   },
 ];
 
@@ -47,7 +47,7 @@ export default function BantuanScreen() {
       <InfoBanner
         tone="neutral"
         icon="information-circle-outline"
-        message="RentalKu adalah aplikasi pencatatan rental lokal untuk tugas. Paket Pro bersifat simulasi dan tidak ada penagihan nyata."
+        message="RentalKu adalah aplikasi pencatatan rental untuk tugas. Paket Pro bersifat simulasi dan tidak ada penagihan nyata."
       />
     </Screen>
   );

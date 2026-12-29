@@ -24,8 +24,11 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
   const [address, setAddress] = useState(customer?.address ?? "");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [toggling, setToggling] = useState(false);
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setFormError("");
     const errs: Record<string, string> = {};
     if (name.trim().length < 2) errs.name = "Nama minimal 2 karakter.";
@@ -35,10 +38,12 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
       toast.show("Periksa kembali data pelanggan.", "error");
       return;
     }
-    const result = saveCustomer(
+    setSaving(true);
+    const result = await saveCustomer(
       { name, phone, address: address.trim() ? address : undefined },
       customer?.id,
     );
+    setSaving(false);
     if (!result.ok) {
       setFormError(result.error ?? "Gagal menyimpan pelanggan.");
       toast.show(result.error ?? "Gagal menyimpan pelanggan.", "error");
@@ -56,7 +61,8 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
           label={customer ? "Simpan Perubahan" : "Simpan Pelanggan"}
           size="lg"
           icon="checkmark-circle-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >
@@ -115,8 +121,12 @@ export function CustomerForm({ customer }: { customer?: Customer }) {
               label={customer.isBlacklisted ? "Hapus dari Blacklist" : "Masukkan ke Blacklist"}
               variant={customer.isBlacklisted ? "secondary" : "outline"}
               icon="ban-outline"
-              onPress={() => {
-                const result = toggleBlacklist(customer.id);
+              loading={toggling}
+              onPress={async () => {
+                if (toggling) return;
+                setToggling(true);
+                const result = await toggleBlacklist(customer.id);
+                setToggling(false);
                 if (!result.ok) {
                   toast.show(result.error ?? "Gagal mengubah status.", "error");
                   return;

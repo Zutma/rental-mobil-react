@@ -44,14 +44,18 @@ export default function LanggananScreen() {
   const { business, businessCars, businessUsers, setPlan } = useApp();
   const toast = useToast();
   const [error, setError] = useState("");
+  const [busyPlan, setBusyPlan] = useState<"free" | "pro" | null>(null);
 
   const plan = business?.plan ?? "free";
   const activeCars = countActiveCars(businessCars);
   const activeUsers = countActiveUsers(businessUsers);
 
-  const changePlan = (next: "free" | "pro") => {
+  const changePlan = async (next: "free" | "pro") => {
+    if (busyPlan) return;
     setError("");
-    const result = setPlan(next);
+    setBusyPlan(next);
+    const result = await setPlan(next);
+    setBusyPlan(null);
     if (!result.ok) {
       setError(result.error ?? "Gagal mengubah paket.");
       toast.show(result.error ?? "Gagal mengubah paket.", "error");
@@ -110,7 +114,9 @@ export default function LanggananScreen() {
               label="Kembali ke Free (demo)"
               variant="outline"
               icon="arrow-back-circle-outline"
-              onPress={() => changePlan("free")}
+              loading={busyPlan === "free"}
+              disabled={Boolean(busyPlan) && busyPlan !== "free"}
+              onPress={() => void changePlan("free")}
             />
           ) : (
             <Button label="Paket Aktif" variant="secondary" disabled />
@@ -140,7 +146,9 @@ export default function LanggananScreen() {
             <Button
               label="Aktifkan Pro (simulasi)"
               icon="rocket-outline"
-              onPress={() => changePlan("pro")}
+              loading={busyPlan === "pro"}
+              disabled={Boolean(busyPlan) && busyPlan !== "pro"}
+              onPress={() => void changePlan("pro")}
             />
           ) : (
             <Button label="Paket Aktif" variant="secondary" disabled />
@@ -150,7 +158,7 @@ export default function LanggananScreen() {
         <InfoBanner
           tone="neutral"
           icon="information-circle-outline"
-          message="Ini simulasi paket untuk tugas. Tidak ada penagihan nyata; perubahan paket langsung berlaku di perangkat ini."
+          message="Ini simulasi paket untuk tugas. Tidak ada penagihan nyata; perubahan paket langsung berlaku untuk bisnis Anda."
         />
       </Screen>
     </OwnerGate>

@@ -9,7 +9,9 @@ import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TopBarBrand } from "@/components/ui/Header";
 import { SectionTitle } from "@/components/ui/Layout";
+import { AppRefreshControl } from "@/components/ui/Refresh";
 import { Screen } from "@/components/ui/Screen";
+import { SyncBanner } from "@/components/ui/SyncBanner";
 import { colors } from "@/constants/theme";
 import { paymentStatusFor } from "@/domain/booking";
 import { addMonths, startOfMonth } from "@/domain/date";
@@ -53,10 +55,16 @@ export default function BerandaScreen() {
   const firstName = (currentUser?.name ?? "").split(" ")[0] || "Pengguna";
 
   return (
-    <Screen withTabBar contentStyle={{ gap: 16 }}>
+    <Screen
+      withTabBar
+      contentStyle={{ gap: 16 }}
+      refreshControl={<AppRefreshControl />}
+    >
       <TopBarBrand
         right={<Avatar name={currentUser?.name ?? "Pengguna"} size={38} />}
       />
+
+      <SyncBanner />
 
       <View style={{ gap: 2 }}>
         <AppText variant="h1">Halo, {firstName}</AppText>
@@ -95,7 +103,7 @@ export default function BerandaScreen() {
             {formatRupiah(monthRevenue)}
           </AppText>
           <AppText variant="tiny" color={colors.subtle}>
-            DP + pelunasan dikurangi refund bulan ini
+            Pembayaran masuk dikurangi pengembalian dana bulan ini
           </AppText>
         </Card>
       ) : null}

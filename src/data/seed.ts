@@ -1,5 +1,4 @@
 import { addDays, startOfDay } from "@/domain/date";
-import { DEMO_PASSWORD } from "@/domain/constants";
 import { quoteBooking } from "@/domain/pricing";
 import type {
   AppData,
@@ -46,7 +45,6 @@ export function createSeedData(now: Date = new Date()): AppData {
       name: "Budi Santoso",
       email: "budi@rentalbudi.id",
       phone: "081234567890",
-      password: DEMO_PASSWORD,
       role: "owner",
       status: "aktif",
       createdAt: createdBusinessAt,
@@ -57,7 +55,6 @@ export function createSeedData(now: Date = new Date()): AppData {
       name: "Dedi Kurniawan",
       email: "dedi@rentalbudi.id",
       phone: "081298765432",
-      password: DEMO_PASSWORD,
       role: "employee",
       status: "aktif",
       createdAt: at(today, -45, 9, 15),
@@ -68,7 +65,6 @@ export function createSeedData(now: Date = new Date()): AppData {
       name: "Rina Wulandari",
       email: "rina@rentalbudi.id",
       phone: "081377788899",
-      password: DEMO_PASSWORD,
       role: "employee",
       status: "aktif",
       createdAt: at(today, -21, 13, 0),
@@ -375,17 +371,17 @@ export function createSeedData(now: Date = new Date()): AppData {
   ];
 
   const payments: Payment[] = [
-    { id: "pay-001", businessId: DEMO_BUSINESS_ID, bookingId: "bk-001", type: "dp", amount: 637500, method: "transfer", date: at(today, -3, 10), note: "DP 50%" },
+    { id: "pay-001", businessId: DEMO_BUSINESS_ID, bookingId: "bk-001", type: "dp", amount: 637500, method: "transfer", date: at(today, -3, 10), note: "Pembayaran awal 50%" },
     { id: "pay-002", businessId: DEMO_BUSINESS_ID, bookingId: "bk-001", type: "pelunasan", amount: 637500, method: "transfer", date: at(today, -3, 11), note: "Pelunasan sebelum check-out" },
-    { id: "pay-003", businessId: DEMO_BUSINESS_ID, bookingId: "bk-002", type: "dp", amount: 550000, method: "transfer", date: at(today, -2, 13), note: "DP 50%" },
-    { id: "pay-004", businessId: DEMO_BUSINESS_ID, bookingId: "bk-003", type: "dp", amount: 350000, method: "transfer", date: at(today, -1, 14), note: "DP 50%" },
+    { id: "pay-003", businessId: DEMO_BUSINESS_ID, bookingId: "bk-002", type: "dp", amount: 550000, method: "transfer", date: at(today, -2, 13), note: "Pembayaran awal 50%" },
+    { id: "pay-004", businessId: DEMO_BUSINESS_ID, bookingId: "bk-003", type: "dp", amount: 350000, method: "transfer", date: at(today, -1, 14), note: "Pembayaran awal 50%" },
     { id: "pay-005", businessId: DEMO_BUSINESS_ID, bookingId: "bk-004", type: "pelunasan", amount: 550000, method: "qris", date: at(today, -1, 11), note: "Lunas di muka" },
-    { id: "pay-006", businessId: DEMO_BUSINESS_ID, bookingId: "bk-006", type: "dp", amount: 637500, method: "transfer", date: at(today, -10, 10), note: "DP 50%" },
+    { id: "pay-006", businessId: DEMO_BUSINESS_ID, bookingId: "bk-006", type: "dp", amount: 637500, method: "transfer", date: at(today, -10, 10), note: "Pembayaran awal 50%" },
     { id: "pay-007", businessId: DEMO_BUSINESS_ID, bookingId: "bk-006", type: "pelunasan", amount: 737500, method: "transfer", date: at(today, -9, 9), note: "Pelunasan + biaya tambahan" },
     { id: "pay-008", businessId: DEMO_BUSINESS_ID, bookingId: "bk-007", type: "pelunasan", amount: 825000, method: "transfer", date: at(today, -15, 10), note: "Lunas di muka" },
-    { id: "pay-009", businessId: DEMO_BUSINESS_ID, bookingId: "bk-008", type: "dp", amount: 550000, method: "transfer", date: at(today, -5, 10), note: "DP 50%" },
-    { id: "pay-010", businessId: DEMO_BUSINESS_ID, bookingId: "bk-008", type: "refund", amount: 550000, method: "transfer", date: at(today, -4, 11), note: "Refund pembatalan" },
-    { id: "pay-011", businessId: DEMO_BUSINESS_ID, bookingId: "bk-009", type: "dp", amount: 637500, method: "transfer", date: at(today, -1, 15), note: "DP 50%" },
+    { id: "pay-009", businessId: DEMO_BUSINESS_ID, bookingId: "bk-008", type: "dp", amount: 550000, method: "transfer", date: at(today, -5, 10), note: "Pembayaran awal 50%" },
+    { id: "pay-010", businessId: DEMO_BUSINESS_ID, bookingId: "bk-008", type: "refund", amount: 550000, method: "transfer", date: at(today, -4, 11), note: "Pengembalian dana pembatalan" },
+    { id: "pay-011", businessId: DEMO_BUSINESS_ID, bookingId: "bk-009", type: "dp", amount: 637500, method: "transfer", date: at(today, -1, 15), note: "Pembayaran awal 50%" },
   ];
 
   return {

@@ -1,4 +1,3 @@
-import { DEMO_PASSWORD } from "@/domain/constants";
 import { countActiveCars, countActiveUsers, getEffectivePlan } from "@/domain/plan";
 import { bookingTotals } from "@/domain/booking";
 
@@ -28,7 +27,6 @@ describe("seed data Rental Budi", () => {
 
     expect(data.users.map((u) => u.id)).toEqual([DEMO_OWNER_ID, DEMO_EMPLOYEE_ID, "u-rina"]);
     expect(data.users.filter((u) => u.role === "owner")).toHaveLength(1);
-    expect(data.users.every((u) => u.password === DEMO_PASSWORD)).toBe(true);
     expect(data.users.every((u) => u.status === "aktif" && u.businessId === DEMO_BUSINESS_ID)).toBe(
       true,
     );

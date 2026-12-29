@@ -225,7 +225,7 @@ describe("buildReportText", () => {
     expect(text).toContain("Piutang: Rp700.000");
     expect(text).toContain("Utilisasi armada: 13%");
     expect(text).toContain("1. Mitsubishi Xpander (B 1455 TYZ) — 1 booking · Rp1.300.000");
-    expect(text).toContain("DP Rp600.000 · Transfer · BK-001 · Reza Mahendra");
+    expect(text).toContain("Pembayaran awal Rp600.000 · Transfer · BK-001 · Reza Mahendra");
     expect(text).toContain("5 Des 2026");
   });
 

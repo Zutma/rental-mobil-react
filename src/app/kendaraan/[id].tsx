@@ -28,6 +28,7 @@ export default function KendaraanDetailScreen() {
   } = useApp();
   const toast = useToast();
   const [archiveOpen, setArchiveOpen] = useState(false);
+  const [busy, setBusy] = useState<"service" | "archive" | "restore" | null>(null);
 
   const car = businessCars.find((c) => c.id === id);
 
@@ -52,9 +53,12 @@ export default function KendaraanDetailScreen() {
       (b.status === "akan_datang" || b.status === "sedang_berjalan"),
   );
 
-  const toggleService = () => {
+  const toggleService = async () => {
+    if (busy) return;
+    setBusy("service");
     const next = car.status === "servis" ? "tersedia" : "servis";
-    const result = setCarStatus(car.id, next);
+    const result = await setCarStatus(car.id, next);
+    setBusy(null);
     if (!result.ok) {
       toast.show(result.error ?? "Gagal mengubah status mobil.", "error");
       return;
@@ -62,9 +66,12 @@ export default function KendaraanDetailScreen() {
     toast.show(next === "servis" ? "Mobil ditandai sedang servis." : "Mobil tersedia kembali.");
   };
 
-  const confirmArchive = () => {
+  const confirmArchive = async () => {
+    if (busy) return;
     setArchiveOpen(false);
-    const result = archiveCar(car.id);
+    setBusy("archive");
+    const result = await archiveCar(car.id);
+    setBusy(null);
     if (!result.ok) {
       toast.show(result.error ?? "Gagal mengarsipkan mobil.", "error");
       return;
@@ -72,8 +79,11 @@ export default function KendaraanDetailScreen() {
     toast.show("Mobil diarsipkan.");
   };
 
-  const restore = () => {
-    const result = restoreCar(car.id);
+  const restore = async () => {
+    if (busy) return;
+    setBusy("restore");
+    const result = await restoreCar(car.id);
+    setBusy(null);
     if (!result.ok) {
       toast.show(result.error ?? "Gagal mengaktifkan mobil.", "error");
       return;
@@ -157,7 +167,8 @@ export default function KendaraanDetailScreen() {
               label={car.status === "servis" ? "Tandai Tersedia" : "Tandai Sedang Servis"}
               variant="secondary"
               icon={car.status === "servis" ? "checkmark-circle-outline" : "construct-outline"}
-              onPress={toggleService}
+              loading={busy === "service"}
+              onPress={() => void toggleService()}
             />
           ) : null}
           {car.status === "arsip" ? (
@@ -165,7 +176,8 @@ export default function KendaraanDetailScreen() {
               label="Aktifkan Kembali"
               variant="secondary"
               icon="refresh-outline"
-              onPress={restore}
+              loading={busy === "restore"}
+              onPress={() => void restore()}
             />
           ) : (
             <Button
@@ -189,7 +201,7 @@ export default function KendaraanDetailScreen() {
         confirmLabel="Ya, Arsipkan"
         tone="danger"
         icon="archive-outline"
-        onConfirm={confirmArchive}
+        onConfirm={() => void confirmArchive()}
         onCancel={() => setArchiveOpen(false)}
       />
     </Screen>

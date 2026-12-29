@@ -26,10 +26,15 @@ export default function ProfilScreen() {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordError, setPasswordError] = useState("");
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingPassword, setSavingPassword] = useState(false);
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
+    if (savingProfile) return;
     setProfileError("");
-    const result = updateProfile({ name, email, phone });
+    setSavingProfile(true);
+    const result = await updateProfile({ name, email, phone });
+    setSavingProfile(false);
     if (!result.ok) {
       setProfileError(result.error ?? "Gagal menyimpan profil.");
       toast.show(result.error ?? "Gagal menyimpan profil.", "error");
@@ -38,7 +43,8 @@ export default function ProfilScreen() {
     toast.show("Profil berhasil disimpan.");
   };
 
-  const savePassword = () => {
+  const savePassword = async () => {
+    if (savingPassword) return;
     setPasswordError("");
     if (newPassword.length < 6) {
       setPasswordError("Kata sandi baru minimal 6 karakter.");
@@ -48,7 +54,9 @@ export default function ProfilScreen() {
       setPasswordError("Konfirmasi kata sandi baru tidak sama.");
       return;
     }
-    const result = changePassword(currentPassword, newPassword);
+    setSavingPassword(true);
+    const result = await changePassword(currentPassword, newPassword);
+    setSavingPassword(false);
     if (!result.ok) {
       setPasswordError(result.error ?? "Gagal mengubah kata sandi.");
       toast.show(result.error ?? "Gagal mengubah kata sandi.", "error");
@@ -111,7 +119,12 @@ export default function ProfilScreen() {
         {profileError ? (
           <InfoBanner tone="danger" title="Gagal menyimpan" message={profileError} />
         ) : null}
-        <Button label="Simpan Profil" icon="checkmark-circle-outline" onPress={saveProfile} />
+        <Button
+          label="Simpan Profil"
+          icon="checkmark-circle-outline"
+          loading={savingProfile}
+          onPress={() => void saveProfile()}
+        />
       </Card>
 
       <Card style={{ gap: 14 }}>
@@ -154,7 +167,8 @@ export default function ProfilScreen() {
           label="Ubah Kata Sandi"
           variant="secondary"
           icon="lock-closed-outline"
-          onPress={savePassword}
+          loading={savingPassword}
+          onPress={() => void savePassword()}
         />
       </Card>
     </Screen>

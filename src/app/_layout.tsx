@@ -13,6 +13,8 @@ import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppText } from "@/components/ui/AppText";
+import { Button } from "@/components/ui/Button";
 import { ToastProvider } from "@/components/ui/Toast";
 import { colors } from "@/constants/theme";
 import { AppProvider, useApp } from "@/store/AppProvider";
@@ -20,7 +22,7 @@ import { AppProvider, useApp } from "@/store/AppProvider";
 SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootNavigator() {
-  const { state, currentUser, business } = useApp();
+  const { state, currentUser, business, syncError, refresh, refreshing } = useApp();
   const [fontsLoaded, fontError] = useFonts({
     PlusJakartaSans_400Regular,
     PlusJakartaSans_500Medium,
@@ -36,6 +38,27 @@ function RootNavigator() {
 
   if (!ready) {
     return <View style={styles.loading} />;
+  }
+
+  if (state.session.userId && !business && syncError) {
+    return (
+      <View style={styles.errorScreen}>
+        <View style={styles.errorCard}>
+          <AppText variant="h2" align="center">
+            Gagal memuat data
+          </AppText>
+          <AppText variant="body" color={colors.muted} align="center">
+            {syncError}
+          </AppText>
+          <Button
+            label="Coba Lagi"
+            icon="refresh-outline"
+            loading={refreshing}
+            onPress={() => void refresh()}
+          />
+        </View>
+      </View>
+    );
   }
 
   const loggedIn = Boolean(currentUser && business);
@@ -96,5 +119,18 @@ const styles = StyleSheet.create({
   loading: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  errorScreen: {
+    flex: 1,
+    backgroundColor: colors.bg,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: 24,
+  },
+  errorCard: {
+    width: "100%",
+    maxWidth: 360,
+    gap: 14,
+    alignItems: "center",
   },
 });

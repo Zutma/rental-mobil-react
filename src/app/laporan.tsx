@@ -123,7 +123,7 @@ function ReportContent() {
             {formatRupiah(report.revenue)}
           </AppText>
           <AppText variant="tiny" color={colors.subtle}>
-            DP + pelunasan − refund
+            Pembayaran masuk − pengembalian dana
           </AppText>
         </Card>
         <Card style={styles.statCard}>

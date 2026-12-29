@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { CarPhoto } from "@/components/CarPhoto";
 import { AppText } from "@/components/ui/AppText";
@@ -45,9 +45,8 @@ export default function BookingDetailScreen() {
   const toast = useToast();
 
   const [paymentOpen, setPaymentOpen] = useState(false);
-  const [showPayments, setShowPayments] = useState(false);
-  const [showMore, setShowMore] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const booking = businessBookings.find((b) => b.id === id);
 
@@ -78,6 +77,7 @@ export default function BookingDetailScreen() {
   const totals = bookingTotals(booking, businessPayments);
   const payStatus = paymentStatusFor(booking, businessPayments);
   const cancelled = booking.status === "batal";
+  const paidOff = !cancelled && totals.remaining <= 0;
 
   const primaryAction = () => {
     if (booking.status === "akan_datang") {
@@ -103,9 +103,11 @@ export default function BookingDetailScreen() {
         ? "log-in-outline"
         : "receipt-outline";
 
-  const confirmCancel = () => {
+  const confirmCancel = async () => {
     setCancelOpen(false);
-    const result = cancelBooking(booking.id, "Dibatalkan melalui aplikasi");
+    setCancelling(true);
+    const result = await cancelBooking(booking.id, "Dibatalkan melalui aplikasi");
+    setCancelling(false);
     if (!result.ok) {
       toast.show(result.error ?? "Gagal membatalkan booking.", "error");
       return;
@@ -132,9 +134,7 @@ export default function BookingDetailScreen() {
       />
 
       <Card padded={false} style={{ overflow: "hidden" }}>
-        {car ? (
-          <CarPhoto car={car} height={150} rounded={0} />
-        ) : null}
+        {car ? <CarPhoto car={car} height={150} rounded={0} /> : null}
         <View style={{ padding: 16, gap: 12 }}>
           <View style={styles.badgeRow}>
             <BookingStatusBadge status={booking.status} />
@@ -197,170 +197,174 @@ export default function BookingDetailScreen() {
 
         <View style={styles.summaryRow}>
           <AppText variant="small" color={colors.muted}>
-            Total sewa ({booking.durationDays} hari)
+            Total tagihan
           </AppText>
-          <AppText variant="bodyStrong">{formatRupiah(booking.totalBill)}</AppText>
+          <AppText variant="bodyStrong">{formatRupiah(totals.billDue)}</AppText>
         </View>
         {totals.extraFee > 0 ? (
-          <View style={styles.summaryRow}>
-            <AppText variant="small" color={colors.muted}>
-              Biaya tambahan check-in
+          <AppText variant="caption" color={colors.muted}>
+            Sewa {booking.durationDays} hari {formatRupiah(booking.totalBill)} + biaya
+            tambahan check-in {formatRupiah(totals.extraFee)}
+          </AppText>
+        ) : null}
+
+        {cancelled ? (
+          <View style={styles.cancelledBox}>
+            <View style={styles.statusLine}>
+              <Ionicons name="close-circle" size={18} color={colors.danger} />
+              <AppText variant="smallStrong" color={colors.danger}>
+                Booking dibatalkan
+              </AppText>
+            </View>
+            <AppText variant="caption" color={colors.muted}>
+              {totals.refunds > 0
+                ? `Dana dikembalikan ${formatRupiah(totals.refunds)}`
+                : "Tidak ada dana yang perlu dikembalikan."}
             </AppText>
-            <AppText variant="bodyStrong">{formatRupiah(totals.extraFee)}</AppText>
           </View>
-        ) : null}
-        <View style={styles.summaryRow}>
+        ) : (
+          <>
+            <View style={styles.summaryRow}>
+              <AppText variant="small" color={colors.muted}>
+                Sudah dibayar
+              </AppText>
+              <AppText variant="bodyStrong">{formatRupiah(totals.billPaid)}</AppText>
+            </View>
+            <View style={styles.totalRow}>
+              <AppText variant="title">Sisa tagihan</AppText>
+              <AppText
+                variant="h3"
+                color={totals.remaining > 0 ? colors.primaryDark : colors.success}
+              >
+                {formatRupiah(totals.remaining)}
+              </AppText>
+            </View>
+
+            {totals.remaining > 0 ? (
+              <>
+                <Button
+                  label="Catat Pembayaran"
+                  size="lg"
+                  icon="cash-outline"
+                  onPress={() => setPaymentOpen(true)}
+                />
+                <AppText variant="caption" color={colors.muted}>
+                  Pembayaran bisa dicatat sebagian atau langsung lunas.
+                </AppText>
+              </>
+            ) : paidOff ? (
+              <View style={styles.paidBox}>
+                <Ionicons name="checkmark-circle" size={18} color={colors.success} />
+                <AppText variant="smallStrong" color={colors.success}>
+                  Tagihan sudah lunas
+                </AppText>
+              </View>
+            ) : null}
+          </>
+        )}
+      </Card>
+
+      <Card style={{ gap: 10 }}>
+        <AppText variant="h3">Riwayat Pembayaran</AppText>
+        {payments.length === 0 ? (
           <AppText variant="small" color={colors.muted}>
-            Sudah dibayar
+            Belum ada pembayaran dicatat.
           </AppText>
-          <AppText variant="bodyStrong">{formatRupiah(totals.billPaid)}</AppText>
-        </View>
-        <View style={styles.totalRow}>
-          <AppText variant="title">Sisa tagihan</AppText>
-          <AppText variant="h3" color={totals.remaining > 0 ? colors.primaryDark : colors.success}>
-            {formatRupiah(totals.remaining)}
-          </AppText>
-        </View>
+        ) : (
+          payments.map((payment) => {
+            const refund = payment.type === "refund";
+            return (
+              <View key={payment.id} style={styles.paymentRow}>
+                <View style={{ flex: 1, gap: 1 }}>
+                  <AppText variant="smallStrong">
+                    {PAYMENT_TYPE_LABEL[payment.type]} ·{" "}
+                    {PAYMENT_METHOD_LABEL[payment.method]}
+                  </AppText>
+                  <AppText variant="caption" color={colors.muted}>
+                    {formatDateShort(payment.date)}
+                    {payment.note ? ` · ${payment.note}` : ""}
+                  </AppText>
+                </View>
+                <AppText
+                  variant="bodyStrong"
+                  color={refund ? colors.danger : colors.success}
+                >
+                  {refund ? "-" : ""}
+                  {formatRupiah(payment.amount)}
+                </AppText>
+              </View>
+            );
+          })
+        )}
+      </Card>
 
-        {!cancelled && totals.remaining > 0 ? (
+      <Card style={{ gap: 10 }}>
+        <AppText variant="h3">Aksi Booking</AppText>
+        <Button
+          label="Lihat Invoice"
+          variant="secondary"
+          icon="receipt-outline"
+          onPress={() => router.push(`/invoice/${booking.id}`)}
+        />
+        {booking.status === "akan_datang" ? (
           <Button
-            label="Catat Pembayaran"
-            variant="secondary"
-            icon="cash-outline"
-            onPress={() => setPaymentOpen(true)}
+            label="Batalkan Booking"
+            variant="outline"
+            icon="close-circle-outline"
+            loading={cancelling}
+            onPress={() => setCancelOpen(true)}
           />
         ) : null}
-
-        {payments.length > 0 ? (
-          <View>
-            <Pressable
-              onPress={() => setShowPayments((v) => !v)}
-              accessibilityRole="button"
-              style={styles.collapseHeader}
-            >
-              <AppText variant="smallStrong" color={colors.primaryDark}>
-                Riwayat Pembayaran ({payments.length})
-              </AppText>
-              <Ionicons
-                name={showPayments ? "chevron-up" : "chevron-down"}
-                size={18}
-                color={colors.primaryDark}
-              />
-            </Pressable>
-            {showPayments ? (
-              <View style={{ gap: 8, marginTop: 8 }}>
-                {payments.map((payment) => {
-                  const refund = payment.type === "refund";
-                  return (
-                    <View key={payment.id} style={styles.paymentRow}>
-                      <View style={{ flex: 1, gap: 1 }}>
-                        <AppText variant="smallStrong">
-                          {PAYMENT_TYPE_LABEL[payment.type]} ·{" "}
-                          {PAYMENT_METHOD_LABEL[payment.method]}
-                        </AppText>
-                        <AppText variant="caption" color={colors.muted}>
-                          {formatDateShort(payment.date)}
-                          {payment.note ? ` · ${payment.note}` : ""}
-                        </AppText>
-                      </View>
-                      <AppText
-                        variant="bodyStrong"
-                        color={refund ? colors.danger : colors.success}
-                      >
-                        {refund ? "-" : ""}
-                        {formatRupiah(payment.amount)}
-                      </AppText>
-                    </View>
-                  );
-                })}
-              </View>
-            ) : null}
-          </View>
+        {booking.cancelReason ? (
+          <AppText variant="caption" color={colors.muted}>
+            Alasan batal: {booking.cancelReason}
+          </AppText>
         ) : null}
       </Card>
 
-      <Card style={{ gap: 0 }}>
-        <Pressable
-          onPress={() => setShowMore((v) => !v)}
-          accessibilityRole="button"
-          style={styles.collapseHeader}
-        >
-          <AppText variant="h3">Info & Opsi Lain</AppText>
-          <Ionicons
-            name={showMore ? "chevron-up" : "chevron-down"}
-            size={18}
-            color={colors.muted}
-          />
-        </Pressable>
-
-        {showMore ? (
-          <View style={{ gap: 12, marginTop: 12 }}>
-            {booking.checkout ? (
-              <View style={styles.detailBox}>
-                <AppText variant="label" color={colors.muted}>
-                  Catatan Check-out
-                </AppText>
-                <AppText variant="small">
-                  {formatDateTime(booking.checkout.at)}
-                </AppText>
-                <AppText variant="caption" color={colors.muted}>
-                  {booking.checkout.odometer !== undefined
-                    ? `Odometer ${booking.checkout.odometer.toLocaleString("id-ID")} km`
-                    : "Odometer tidak dicatat"}
-                  {booking.checkout.fuelPercent !== undefined
-                    ? ` · BBM ${booking.checkout.fuelPercent}%`
-                    : ""}
-                  {booking.checkout.notes ? ` · ${booking.checkout.notes}` : ""}
-                </AppText>
-              </View>
-            ) : null}
-
-            {booking.checkin ? (
-              <View style={styles.detailBox}>
-                <AppText variant="label" color={colors.muted}>
-                  Catatan Check-in
-                </AppText>
-                <AppText variant="small">
-                  {formatDateTime(booking.checkin.at)}
-                </AppText>
-                <AppText variant="caption" color={colors.muted}>
-                  {booking.checkin.odometer !== undefined
-                    ? `Odometer ${booking.checkin.odometer.toLocaleString("id-ID")} km`
-                    : "Odometer tidak dicatat"}
-                  {booking.checkin.fuelPercent !== undefined
-                    ? ` · BBM ${booking.checkin.fuelPercent}%`
-                    : ""}
-                  {booking.checkin.notes ? ` · ${booking.checkin.notes}` : ""}
-                </AppText>
-              </View>
-            ) : null}
-
-            {!cancelled ? (
-              <Button
-                label="Lihat Invoice"
-                variant="secondary"
-                icon="receipt-outline"
-                onPress={() => router.push(`/invoice/${booking.id}`)}
-              />
-            ) : null}
-
-            {booking.status === "akan_datang" ? (
-              <Button
-                label="Batalkan Booking"
-                variant="outline"
-                icon="close-circle-outline"
-                onPress={() => setCancelOpen(true)}
-              />
-            ) : null}
-
-            {booking.cancelReason ? (
+      {booking.checkout || booking.checkin ? (
+        <Card style={{ gap: 10 }}>
+          <AppText variant="h3">Catatan Check-out & Check-in</AppText>
+          {booking.checkout ? (
+            <View style={styles.detailBox}>
+              <AppText variant="label" color={colors.muted}>
+                Check-out
+              </AppText>
+              <AppText variant="small">{formatDateTime(booking.checkout.at)}</AppText>
               <AppText variant="caption" color={colors.muted}>
-                Alasan batal: {booking.cancelReason}
+                {booking.checkout.odometer !== undefined
+                  ? `Odometer ${booking.checkout.odometer.toLocaleString("id-ID")} km`
+                  : "Odometer tidak dicatat"}
+                {booking.checkout.fuelPercent !== undefined
+                  ? ` · BBM ${booking.checkout.fuelPercent}%`
+                  : ""}
+                {booking.checkout.notes ? ` · ${booking.checkout.notes}` : ""}
               </AppText>
-            ) : null}
-          </View>
-        ) : null}
-      </Card>
+            </View>
+          ) : null}
+
+          {booking.checkin ? (
+            <View style={styles.detailBox}>
+              <AppText variant="label" color={colors.muted}>
+                Check-in
+              </AppText>
+              <AppText variant="small">{formatDateTime(booking.checkin.at)}</AppText>
+              <AppText variant="caption" color={colors.muted}>
+                {booking.checkin.odometer !== undefined
+                  ? `Odometer ${booking.checkin.odometer.toLocaleString("id-ID")} km`
+                  : "Odometer tidak dicatat"}
+                {booking.checkin.fuelPercent !== undefined
+                  ? ` · BBM ${booking.checkin.fuelPercent}%`
+                  : ""}
+                {booking.checkin.extraFee > 0
+                  ? ` · Biaya tambahan ${formatRupiah(booking.checkin.extraFee)}`
+                  : ""}
+                {booking.checkin.notes ? ` · ${booking.checkin.notes}` : ""}
+              </AppText>
+            </View>
+          ) : null}
+        </Card>
+      ) : null}
 
       {paymentOpen ? (
         <PaymentSheet
@@ -373,11 +377,11 @@ export default function BookingDetailScreen() {
       <ConfirmDialog
         visible={cancelOpen}
         title="Batalkan booking ini?"
-        message="Booking akan ditandai batal. Pembayaran yang sudah masuk akan dicatat sebagai refund."
+        message="Booking akan ditandai batal. Pembayaran yang sudah masuk akan dicatat sebagai dana dikembalikan."
         confirmLabel="Ya, Batalkan"
         tone="danger"
         icon="close-circle-outline"
-        onConfirm={confirmCancel}
+        onConfirm={() => void confirmCancel()}
         onCancel={() => setCancelOpen(false)}
       />
     </Screen>
@@ -423,12 +427,26 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     paddingTop: 12,
   },
-  collapseHeader: {
+  cancelledBox: {
+    backgroundColor: colors.dangerBg,
+    borderRadius: radius.md,
+    padding: 12,
+    gap: 4,
+  },
+  statusLine: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    gap: 8,
-    paddingVertical: 4,
+    gap: 6,
+  },
+  paidBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: colors.successBg,
+    borderRadius: radius.md,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
   },
   paymentRow: {
     flexDirection: "row",

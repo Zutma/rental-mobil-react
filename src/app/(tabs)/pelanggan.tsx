@@ -11,7 +11,9 @@ import { ChipBar } from "@/components/ui/Chips";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AppHeader } from "@/components/ui/Header";
 import { SearchBar } from "@/components/ui/Input";
+import { AppRefreshControl } from "@/components/ui/Refresh";
 import { Screen } from "@/components/ui/Screen";
+import { SyncBanner } from "@/components/ui/SyncBanner";
 import { colors } from "@/constants/theme";
 import { formatPhone } from "@/domain/format";
 import { useApp } from "@/store/AppProvider";
@@ -50,7 +52,11 @@ export default function PelangganScreen() {
   }, [businessCustomers, filter, query]);
 
   return (
-    <Screen withTabBar contentStyle={{ gap: 14 }}>
+    <Screen
+      withTabBar
+      contentStyle={{ gap: 14 }}
+      refreshControl={<AppRefreshControl />}
+    >
       <AppHeader
         title="Pelanggan"
         subtitle={`${businessCustomers.length} pelanggan tercatat`}
@@ -64,6 +70,8 @@ export default function PelangganScreen() {
           />
         }
       />
+
+      <SyncBanner />
 
       <SearchBar value={query} onChangeText={setQuery} placeholder="Cari nama, nomor HP..." />
 

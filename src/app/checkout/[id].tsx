@@ -31,6 +31,7 @@ export default function CheckoutScreen() {
   const [fuelPercent, setFuelPercent] = useState(100);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const booking = businessBookings.find((b) => b.id === id);
 
@@ -54,13 +55,16 @@ export default function CheckoutScreen() {
   const car = bookingCar(businessCars, booking.carId);
   const customer = bookingCustomer(businessCustomers, booking.customerId);
 
-  const submit = () => {
+  const submit = async () => {
+    if (saving) return;
     setError("");
-    const result = checkoutBooking(booking.id, {
+    setSaving(true);
+    const result = await checkoutBooking(booking.id, {
       odometer: odometer > 0 ? odometer : undefined,
       fuelPercent,
       notes: notes.trim() || undefined,
     });
+    setSaving(false);
     if (!result.ok) {
       setError(result.error ?? "Gagal melakukan check-out.");
       toast.show(result.error ?? "Gagal melakukan check-out.", "error");
@@ -77,7 +81,8 @@ export default function CheckoutScreen() {
           label="Konfirmasi Check-out"
           size="lg"
           icon="log-out-outline"
-          onPress={submit}
+          loading={saving}
+          onPress={() => void submit()}
         />
       }
     >

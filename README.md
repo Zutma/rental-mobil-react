@@ -2,24 +2,43 @@
 
 RentalKu adalah aplikasi mobile (Expo SDK 58, React Native, Expo Router, TypeScript) untuk mencatat hal-hal utama sebuah rental mobil: **siapa menyewa mobil apa, kapan, dan sudah dibayar berapa**. Aplikasi ini juga menyediakan **versi Free dan berbayar (Pro)** sebagai bagian dari tugas.
 
-Versi ini adalah **demo lokal-first** (data tersimpan di perangkat lewat AsyncStorage). Tidak ada backend, GPS, atau penagihan nyata.
+Versi ini memakai **Supabase** (PostgreSQL + Auth) sebagai backend. Data bisnis tersinkron antar perangkat dan dilindungi Row Level Security (RLS) per bisnis. Tidak ada GPS atau penagihan nyata.
 
 Repo: <https://github.com/Zutma/rental-mobil-react>
 
 ---
 
+## Persiapan Supabase
+
+1. Buat project gratis di <https://supabase.com>.
+2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql`, lalu jalankan `supabase/seed.sql`.
+3. Buka **Project Settings → API**, salin **Project URL** dan **anon public key**.
+4. Salin `.env.example` menjadi `.env`, lalu isi:
+   ```env
+   EXPO_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+   ```
+   Jangan pernah memakai `service_role` key di aplikasi.
+5. (Opsional) Di **Authentication → Providers → Email**, matikan **Confirm email**. Akun demo dan karyawan yang dibuat lewat aplikasi sudah otomatis terkonfirmasi.
+6. Jalankan ulang dev server setelah mengubah `.env`.
+
+> Project Supabase gratis bisa di-pause setelah beberapa hari tidak aktif; buka dashboard Supabase untuk mengaktifkannya kembali. Aplikasi membutuhkan koneksi internet.
+
+---
+
 ## Akun Demo
 
-Data contoh **Rental Budi** (paket Pro, 5 mobil, 3 pengguna, 8 pelanggan, 9 booking, 11 pembayaran) dimuat otomatis saat pertama kali dibuka.
+Data contoh **Rental Budi** (paket Pro, 5 mobil, 3 pengguna, 8 pelanggan, 9 booking, 11 pembayaran) dibuat oleh `supabase/seed.sql`.
 
-| Peran | Email | Kata sandi |
-| --- | --- | --- |
-| Pemilik (akses penuh) | `budi@rentalbudi.id` | `rentalku123` |
-| Karyawan (operasional) | `dedi@rentalbudi.id` | `rentalku123` |
+| Peran | Email | Nomor HP | Kata sandi |
+| --- | --- | --- | --- |
+| Pemilik (akses penuh) | `budi@rentalbudi.id` | `081234567890` | `rentalku123` |
+| Karyawan (operasional) | `dedi@rentalbudi.id` | `081298765432` | `rentalku123` |
+| Karyawan (operasional) | `rina@rentalbudi.id` | `081377788899` | `rentalku123` |
 
-- Halaman **Masuk** menyediakan tombol masuk cepat untuk kedua akun demo.
-- Kata sandi tersimpan lokal tanpa enkripsi. Jangan gunakan kata sandi asli.
-- Di **Lainnya → Pengaturan Bisnis**, pemilik dapat menekan **Kembalikan Data Demo** untuk mereset seluruh data ke kondisi awal Rental Budi (paket Pro).
+- Halaman **Masuk** menyediakan tombol masuk cepat untuk pemilik dan karyawan.
+- Login bisa memakai email atau nomor HP + kata sandi (Supabase Auth).
+- Di **Lainnya → Pengaturan Bisnis**, pemilik dapat menekan **Kembalikan Data Demo** untuk mereset seluruh data dan akun demo ke kondisi awal Rental Budi (paket Pro).
 
 ---
 
@@ -52,11 +71,11 @@ Data contoh **Rental Budi** (paket Pro, 5 mobil, 3 pengguna, 8 pelanggan, 9 book
 
 ### Alur utama
 - **Buat Booking**: pilih pelanggan (bisa tambah cepat nama + nomor HP), pilih mobil yang tersedia pada jadwal (servis/arsip/overlap dinonaktifkan), pilih rentang tanggal (jam ambil & kembali 09.00 WIB), total dihitung otomatis, lalu simpan. Tidak ada langkah pembayaran saat membuat booking.
-- **Detail Booking**: informasi pelanggan, mobil, jadwal, tagihan, sisa, riwayat pembayaran (bisa dilipat), dan satu tombol utama sesuai status (Check-out / Check-in / Lihat Invoice). Pembayaran dicatat terpisah lewat **Catat Pembayaran**. Opsi lain (invoice, batal untuk status Akan Datang) dilipat di bagian bawah.
+- **Detail Booking**: informasi pelanggan, mobil, jadwal, kartu **Tagihan & Pembayaran** berisi Total tagihan, Sudah dibayar, dan Sisa tagihan; tombol utama **Catat Pembayaran** selalu terlihat selama masih ada sisa tagihan (berubah menjadi status Lunas bila sudah lunas). Riwayat pembayaran selalu tampil tanpa dilipat. Tombol **Lihat Invoice** dan **Batalkan Booking** (untuk status Akan Datang) langsung terlihat, serta satu tombol utama sesuai status (Check-out / Check-in / Lihat Invoice).
 - **Check-out / Check-in ringan**: odometer (opsional), BBM (stepper 0–100%), catatan, dan biaya tambahan manual khusus check-in. Tanpa foto wajib, checklist, tanda tangan, atau denda otomatis.
-- **Pembayaran**: nominal, metode (transfer/tunai/qris), tanggal, catatan. Jenis DP/pelunasan ditentukan otomatis dari sisa tagihan; kelebihan bayar ditolak.
+- **Pembayaran**: tekan **Catat Pembayaran** di detail booking, lalu isi nominal (tersedia tombol cepat **Bayar 50%** dan **Bayar Lunas**), metode (transfer/tunai/qris), dan catatan. Status berubah menjadi **Dibayar sebagian** atau **Lunas**; kelebihan bayar ditolak.
 - **Invoice**: satu halaman berisi kop bisnis, pelanggan, mobil, rincian tagihan, status, dan riwayat pembayaran; tombol **Salin** dan **Kirim WhatsApp**.
-- **Pembatalan**: hanya untuk booking Akan Datang; dana yang sudah masuk otomatis dicatat sebagai refund.
+- **Pembatalan**: hanya untuk booking Akan Datang; dana yang sudah masuk otomatis dicatat sebagai **Pengembalian dana** (label UI: “Dana dikembalikan”).
 - **Mobil**: tambah/edit (foto opsional, merek, model, pelat, tarif/hari), ubah status servis/tersedia, arsip/pulihkan (diblokir bila ada booking aktif).
 - **Tim**: pemilik menambah karyawan langsung (nama, email, kata sandi minimal 6 karakter), serta mengaktifkan/menonaktifkan karyawan.
 - **Laporan bulanan**: navigasi bulan, KPI (pendapatan, booking selesai, piutang, utilisasi armada); Pro membuka mobil terlaris, transaksi terbaru, dan **Salin Laporan**.
@@ -67,17 +86,19 @@ Data contoh **Rental Budi** (paket Pro, 5 mobil, 3 pengguna, 8 pelanggan, 9 book
 
 ## Menjalankan Aplikasi
 
-Prasyarat: Node.js 20+ dan npm.
+Prasyarat: Node.js 20+, npm, dan project Supabase yang sudah diisi skema + seed di atas.
 
 ```bash
 npm install
 npx expo start
 ```
 
+- Pastikan file `.env` sudah berisi `EXPO_PUBLIC_SUPABASE_URL` dan `EXPO_PUBLIC_SUPABASE_ANON_KEY`. Bila belum, halaman Masuk menampilkan pesan cara konfigurasi.
 - **Expo Go**: pindai QR dari terminal.
 - **Android/iOS**: `npx expo start --android` / `npx expo start --ios`.
 - **Web**: `npx expo start --web`.
 - Izin galeri/kamera hanya dipakai untuk foto mobil (opsional).
+- Tarik ke bawah di layar tab utama untuk menyegarkan data dari server.
 
 ---
 
@@ -85,12 +106,13 @@ npx expo start
 
 - **Status mobil**: `Tersedia`, `Disewa`, `Servis`, `Arsip`. Mobil Servis/Arsip tidak dapat dibooking; mobil Arsip tidak dihitung kuota.
 - **Status booking**: `Akan Datang` → `Sedang Berjalan` → `Selesai`; atau `Batal` (hanya dari Akan Datang). Booking baru selalu berstatus Akan Datang.
-- **Status pembayaran** (turunan): `Belum Bayar`, `DP`, `Lunas`, `Refund`.
+- **Status pembayaran** (turunan): `Belum dibayar`, `Dibayar sebagian`, `Lunas`, `Dana dikembalikan`. Jenis transaksi internal (`dp`, `pelunasan`, `refund`) ditampilkan sebagai “Pembayaran awal”, “Pelunasan”, dan “Dana dikembalikan”.
 - **Harga**: `jumlah hari × tarif per hari`, dibulatkan dari selisih tanggal (minimal 1 hari).
 - **Biaya tambahan**: hanya diisi manual saat check-in, ditambahkan ke tagihan.
-- **Pendapatan**: DP + pelunasan − refund dalam periode. Piutang = sisa tagihan booking non-batal.
-- **Pembatalan**: refund sebesar dana bersih yang sudah diterima.
+- **Pendapatan**: Pembayaran awal + pelunasan − pengembalian dana dalam periode. Piutang = sisa tagihan booking non-batal.
+- **Pembatalan**: dana bersih yang sudah diterima otomatis dicatat sebagai pengembalian dana.
 - **Ketersediaan mobil**: mobil Servis/Arsip atau yang overlap dengan booking Akan Datang/Sedang Berjalan tidak dapat dipilih.
+- **Backend**: seluruh aturan bisnis, kuota paket, validasi pembayaran, ketersediaan mobil, dan reset demo dijalankan lewat fungsi RPC Supabase (`SECURITY DEFINER`). Tabel hanya bisa dibaca lewat RLS sesuai `business_id`; penulisan langsung dari klien ditutup. Data demo memakai UUID tetap dan sandi di-hash bcrypt di Supabase Auth.
 
 ---
 
@@ -100,12 +122,16 @@ npx expo start
 src/
   app/                 Rute Expo Router (auth, tabs, booking, checkout/checkin, invoice, dll.)
   components/          Komponen bersama (BookingCard, CarPhoto, PaywallSheet, OwnerGate)
-  components/ui/       Kit UI (Button, Card, Input, BottomSheet, Calendar, Toast, dll.)
+  components/ui/       Kit UI (Button, Card, Input, BottomSheet, Calendar, Toast, Pull-to-refresh, dll.)
   constants/           Token warna, font, radius, aset gambar
-  data/                Seed “Rental Budi” & persistensi AsyncStorage
+  data/                Seed lokal “Rental Budi” untuk unit test + fixture
   domain/              Tipe & logika bisnis murni (+ unit test)
   features/            Form & komponen per modul (fleet, customers, bookings)
-  store/               AppProvider (state, aksi) & tipe input
+  services/            Klien Supabase, pesan error ramah, mapper baris ↔ domain
+  store/               AppProvider (sesi Supabase, state, aksi async) & tipe input
+supabase/
+  schema.sql           Tabel, RLS, helper, seluruh RPC bisnis, data demo
+  seed.sql             Pemanggilan data contoh Rental Budi (pro)
 spec/                  Spesifikasi ringkas versi Inti
 tasks/                 Rencana & checklist implementasi
 ```
@@ -122,9 +148,9 @@ npx expo-doctor        # pemeriksaan dependensi & konfigurasi
 npx expo export --platform web
 ```
 
-Status terakhir: typecheck bersih, lint bersih, **28 test lulus** (6 suite), `expo-doctor` 20/20 pemeriksaan lulus, dan ekspor web berhasil.
+Status terakhir: typecheck bersih, lint bersih, **28 test lulus** (6 suite). Cakupan test: ketersediaan & aturan booking, status pembayaran, harga sewa, kuota paket Free/Pro, laporan & ekspor teks, serta seed data. Skema, RLS, dan RPC Supabase diuji manual lewat SQL Editor + aplikasi setelah kredensial `.env` diisi.
 
-Cakupan test: ketersediaan & aturan booking, status pembayaran, harga sewa, kuota paket Free/Pro, laporan & ekspor teks, serta seed data.
+> Sesi login disimpan di penyimpanan lokal perangkat (AsyncStorage; browser memakai `localStorage`); seluruh data bisnis diambil dari Supabase dan disegarkan setelah setiap perubahan atau lewat tarik-ke-bawah.
 
 ### Build dengan EAS (opsional)
 
@@ -138,7 +164,8 @@ Folder `ios/` dan `android/` tidak di-commit (Continuous Native Generation); kon
 
 ## Batasan Versi Demo
 
-- Data hanya tersimpan lokal di perangkat/browser; tidak ada sinkronisasi server.
+- Membutuhkan koneksi internet dan project Supabase yang aktif.
 - Langganan Pro dan pembayaran adalah simulasi (tidak ada penagihan nyata).
+- Foto mobil yang dipilih dari galeri/kamera disimpan sebagai URI lokal perangkat (belum diunggah ke Supabase Storage), sehingga hanya tampil di perangkat yang sama; foto contoh bawaan tetap tampil di semua perangkat.
 - Invoice dan ekspor laporan berupa teks (salin/WhatsApp), bukan PDF.
 - Sengaja tidak disertakan: denda telat/km otomatis, deposit, pengingat pajak/STNK/asuransi, GPS/peta, trial, kode undangan, dan onboarding panjang.

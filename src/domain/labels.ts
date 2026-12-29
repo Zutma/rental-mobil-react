@@ -15,16 +15,16 @@ export const BOOKING_STATUS_LABEL: Record<BookingStatus, string> = {
 };
 
 export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
-  belum_bayar: "Belum Bayar",
-  dp: "DP",
+  belum_bayar: "Belum dibayar",
+  dp: "Dibayar sebagian",
   lunas: "Lunas",
-  refund: "Refund",
+  refund: "Dana dikembalikan",
 };
 
 export const PAYMENT_TYPE_LABEL: Record<PaymentType, string> = {
-  dp: "DP",
+  dp: "Pembayaran awal",
   pelunasan: "Pelunasan",
-  refund: "Refund",
+  refund: "Dana dikembalikan",
 };
 
 export const PAYMENT_METHOD_LABEL: Record<PaymentMethod, string> = {

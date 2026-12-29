@@ -7,7 +7,9 @@ import { ChipBar } from "@/components/ui/Chips";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AppHeader } from "@/components/ui/Header";
 import { IconButton } from "@/components/ui/Button";
+import { AppRefreshControl } from "@/components/ui/Refresh";
 import { Screen } from "@/components/ui/Screen";
+import { SyncBanner } from "@/components/ui/SyncBanner";
 import { paymentStatusFor } from "@/domain/booking";
 import type { BookingStatus } from "@/domain/types";
 import { useApp } from "@/store/AppProvider";
@@ -68,7 +70,11 @@ export default function BookingScreen() {
   ];
 
   return (
-    <Screen withTabBar contentStyle={{ gap: 14 }}>
+    <Screen
+      withTabBar
+      contentStyle={{ gap: 14 }}
+      refreshControl={<AppRefreshControl />}
+    >
       <AppHeader
         title="Booking"
         subtitle={`${businessBookings.length} booking tercatat`}
@@ -82,6 +88,8 @@ export default function BookingScreen() {
           />
         }
       />
+
+      <SyncBanner />
 
       <ChipBar options={chipOptions} value={filter} onChange={setFilter} />
 
