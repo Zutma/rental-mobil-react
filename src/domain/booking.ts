@@ -60,7 +60,7 @@ export const paymentStatusFor = (booking: Booking, payments: Payment[]): Payment
   return "belum_bayar";
 };
 
-export const docExpiryItems = (cars: { id: string; brand: string; model: string; plate: string; documents: { stnkExpiry?: string; taxExpiry?: string; insuranceExpiry?: string } }[], now = new Date()) => {
+export const docExpiryItems = (cars: { id: string; brand: string; model: string; plate: string; status?: string; documents: { stnkExpiry?: string; taxExpiry?: string; insuranceExpiry?: string } }[], now = new Date()) => {
   const items: { carId: string; label: string; plate: string; date: string; daysLeft: number }[] = [];
   const limit = 30 * 24 * 60 * 60 * 1000;
   for (const car of cars) {
