@@ -49,7 +49,9 @@ export function Screen({
             ]}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
-            refreshControl={refreshControl}
+            // react-native-web's RefreshControl membuang children ScrollView,
+            // jadi pull-to-refresh hanya dipasang di native.
+            refreshControl={Platform.OS === "web" ? undefined : refreshControl}
           >
             {children}
           </ScrollView>
