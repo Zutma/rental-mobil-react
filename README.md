@@ -12,13 +12,13 @@ Repo: <https://github.com/Zutma/rental-mobil-react>
 
 1. Buat project gratis di <https://supabase.com>.
 2. Buka **SQL Editor**, jalankan seluruh isi `supabase/schema.sql`, lalu jalankan `supabase/seed.sql`.
-3. Buka **Project Settings → API**, salin **Project URL** dan **anon public key**.
+3. Salin **Project URL** dan kunci publik project: di dashboard baru klik **Connect → Publishable key** (format `sb_publishable_...`), atau di **Project Settings → API** salin **anon public key**.
 4. Salin `.env.example` menjadi `.env`, lalu isi:
    ```env
    EXPO_PUBLIC_SUPABASE_URL=https://xxxxx.supabase.co
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOi...
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
    ```
-   Jangan pernah memakai `service_role` key di aplikasi.
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY` menerima **Publishable key** baru maupun **anon public key** lama. Jangan pernah memakai `secret`/`service_role` key di aplikasi.
 5. (Opsional) Di **Authentication → Providers → Email**, matikan **Confirm email**. Akun demo dan karyawan yang dibuat lewat aplikasi sudah otomatis terkonfirmasi.
 6. Jalankan ulang dev server setelah mengubah `.env`.
 
